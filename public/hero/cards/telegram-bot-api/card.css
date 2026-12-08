@@ -1,0 +1,32 @@
+.hc-telegram-bot-api__card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:300px;height:314px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 10px 14px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.22))}
+.hc-telegram-bot-api__card.is-open{opacity:1;transition:opacity .08s ease-out}
+
+/* the chat header */
+.hc-telegram-bot-api__head{display:flex;align-items:center;gap:10px;height:48px;box-sizing:border-box;padding:0 20px 0 8px;border-radius:24px;background:#FBF8EF}
+.hc-telegram-bot-api__avatar svg{display:block}
+.hc-telegram-bot-api__kind{margin:0;font:500 12px/14px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-telegram-bot-api__name{margin:0;font:500 20px/22px "Newsreader",Georgia,serif;color:#141413}
+
+/* the command going out */
+.hc-telegram-bot-api__sent{align-self:flex-end;display:flex;align-items:center;gap:7px;height:29px;padding:0 9px 0 13px;border-radius:14px 14px 4px 14px;background:#D3E8C6;font:500 13px/29px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413;transform-origin:100% 100%;transform:translate(8px,16px) scale(.8);opacity:0;transition:transform .1s,opacity .1s}
+.hc-telegram-bot-api__card.is-open .hc-telegram-bot-api__sent{transform:none;opacity:1;transition:transform .18s cubic-bezier(.2,.9,.3,1.200) .04s,opacity .06s linear .04s}
+.hc-telegram-bot-api__ticks svg{display:block}
+.hc-telegram-bot-api__read{opacity:0;transition:opacity .1s}
+.hc-telegram-bot-api__card.is-open .hc-telegram-bot-api__read{opacity:1;transition:opacity .01s linear .26s}
+
+/* the bot's reply */
+.hc-telegram-bot-api__reply{width:276px;box-sizing:border-box;padding:10px 14px 11px;border-radius:14px 14px 14px 4px;background:#FBF8EF;transform-origin:0 100%;transform:translateY(10px) scale(.92);opacity:0;transition:transform .1s,opacity .1s}
+.hc-telegram-bot-api__card.is-open .hc-telegram-bot-api__reply{transform:none;opacity:1;transition:transform .2s cubic-bezier(.2,.9,.3,1.150) .16s,opacity .08s linear .16s}
+.hc-telegram-bot-api__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+.hc-telegram-bot-api__points{margin:6px 0 0;padding:0;list-style:none}
+.hc-telegram-bot-api__points li{position:relative;padding-left:14px;font:500 13px/19px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-telegram-bot-api__points li::before{content:"";position:absolute;left:1px;top:7px;width:5px;height:5px;border-radius:50%;background:#1C8AC4}
+
+/* the inline keyboard button */
+.hc-telegram-bot-api__link{position:relative;display:block;width:276px;height:34px;box-sizing:border-box;margin-top:-2px;border-radius:9px;background:#EFE8D6;text-align:center;font:600 14px/34px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28;text-decoration:none;transform:translateY(-6px);opacity:0;transition:transform .1s,opacity .1s}
+.hc-telegram-bot-api__card.is-open .hc-telegram-bot-api__link{transform:none;opacity:1;transition:transform .14s ease-out .24s,opacity .08s linear .24s}
+.hc-telegram-bot-api__link span{position:absolute;right:8px;top:3px;font-size:12px;line-height:14px}
+.hc-telegram-bot-api__link:hover{background:#E8DFC8}
+.hc-telegram-bot-api__link:focus-visible{outline:2px solid #8A3C28;outline-offset:2px}
+
+.hc-telegram-bot-api__card.is-reduced,.hc-telegram-bot-api__card.is-reduced *{transition:none!important;animation:none!important}

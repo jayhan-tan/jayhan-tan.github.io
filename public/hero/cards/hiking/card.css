@@ -1,0 +1,34 @@
+.hc-hiking__card{position:relative;width:320px;height:266px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.18))}
+.hc-hiking__card.is-open{opacity:1;transition:opacity .1s ease-out}
+.hc-hiking__card svg{display:block}
+.hc-hiking__scene{position:absolute;left:0;top:0;overflow:visible}
+
+.hc-hiking__peaks{transform:translateY(34px);opacity:0;transition:transform .16s ease-in,opacity .12s ease-in}
+.hc-hiking__card.is-open .hc-hiking__peaks{transform:translateY(0);opacity:1;transition:transform .42s cubic-bezier(.2,.8,.3,1) .06s,opacity .14s ease-out .06s}
+.hc-hiking__hills{transform:translateY(18px);opacity:0;transition:transform .16s ease-in,opacity .12s ease-in}
+.hc-hiking__card.is-open .hc-hiking__hills{transform:translateY(0);opacity:1;transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .12s ease-out}
+.hc-hiking__sun{transform:translateY(46px);opacity:0;transition:transform .16s ease-in,opacity .12s ease-in}
+.hc-hiking__card.is-open .hc-hiking__sun{transform:translateY(0);opacity:1;transition:transform .55s cubic-bezier(.2,.8,.3,1) .16s,opacity .16s ease-out .16s}
+.hc-hiking__contour{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .1s}
+.hc-hiking__card.is-open .hc-hiking__contour{stroke-dashoffset:0;transition:stroke-dashoffset .36s ease-out .34s}
+.hc-hiking__trail{clip-path:inset(100% 0 0 0);transition:clip-path .1s}
+.hc-hiking__card.is-open .hc-hiking__trail{clip-path:inset(-4px);transition:clip-path .4s linear .42s}
+.hc-hiking__flag{transform-box:view-box;transform-origin:190px 26px;transform:scale(0);transition:transform .1s}
+.hc-hiking__card.is-open .hc-hiking__flag{transform:scale(1);transition:transform .16s cubic-bezier(.3,1.6,.5,1) .74s}
+.hc-hiking__pennant{transform-box:view-box;transform-origin:191px 11px}
+.hc-hiking__card.is-open .hc-hiking__pennant{animation:hc-hiking-flutter 1.8s ease-in-out 1s infinite alternate}
+@keyframes hc-hiking-flutter{from{transform:skewY(0deg) scaleX(1)}to{transform:skewY(7deg) scaleX(.9)}}
+
+.hc-hiking__stage{position:absolute;left:30px;top:138px;width:270px;height:92px;perspective:900px;perspective-origin:30px 50%}
+.hc-hiking__board{position:absolute;inset:0;transform-origin:29px 50%;transform:rotateY(-78deg);transition:transform .16s ease-in}
+.hc-hiking__card.is-open .hc-hiking__board{transform:rotateY(0deg);transition:transform .42s cubic-bezier(.3,1.25,.4,1)}
+.hc-hiking__board svg{position:absolute;left:0;top:0}
+
+.hc-hiking__text{position:absolute;left:48px;top:8px;width:186px}
+.hc-hiking__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#5B4322}
+.hc-hiking__name{margin:1px 0 1px;font:500 24px/29px "Newsreader",Georgia,serif;color:#141413}
+.hc-hiking__sentence{margin:0;font:400 16px/22px "Newsreader",Georgia,serif;color:#141413}
+.hc-hiking__points{margin:4px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-hiking__link{display:block;margin-top:4px;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#7A341F}
+
+.hc-hiking__card.is-reduced,.hc-hiking__card.is-reduced *{transition:none!important;animation:none!important}

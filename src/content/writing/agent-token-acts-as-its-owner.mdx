@@ -1,0 +1,88 @@
+---
+title: Why the club CMS's agent acts as the person who made its token
+date: 2026-12-02
+summary: How the SMU BIA CMS moved its MCP server from one shared token with exco rights to personal tokens that act as their owner.
+description: Why the MCP server behind the SMU BIA website moved from one shared token to personal access tokens, how each request is checked, and what it cost.
+---
+import BiaTokens from '../diagrams/BiaTokens.astro';
+
+The SMU Business Intelligence & Analytics Club's website runs on a CMS I built, with an MCP server beside it so Claude can edit content from a chat. The club's deploy pipeline uses it to turn a student's reflection into a draft project page. All 41 S1 hackathon projects and their 5 winners were recorded through it.
+
+The question this post is about is simple to ask: when an agent writes to the CMS, whose rights does it have?
+
+## One token, exco rights
+
+<Block>
+The MCP endpoint shipped on 30 October 2026, in the same commit as the Postgres CMS, with 19 tools. It had one bearer token, set in the deploy environment. Every tool call acted as a single built-in agent identity with the exco role, the highest the CMS had, and every edit was attributed to that agent.<Ref n="1" />
+
+<Note n="1" slot="notes">Without a token, the endpoint worked only in local development. That rule is unchanged.</Note>
+</Block>
+
+The point of the CMS was to let club leaders manage their own content safely, and a shared token works against both halves of that. Everyone who holds it has the same rights, so any agent session could do what exco can, whoever started it. And with every edit attributed to one agent, the CMS could not say who had made a change through Claude.
+
+## A token per person
+
+<Block>
+Two days later, on 1 November, I replaced the shared token with personal access tokens. Each person creates, sees and revokes their own tokens in the CMS. A token is shown once and stored as a SHA-256 hash, with only its first few characters kept for display, and it can expire after 30, 90 or 365 days, or never. The shared token was retired in the same commit.<Ref n="2" />
+
+<Note n="2" slot="notes">The newsletter cron got its own named actor at the same time, so scheduled publishing is attributed too.</Note>
+</Block>
+
+The rule I wanted is in the comment at the top of the tokens module: a token acts with its owner's current role, so Claude can do exactly what that person can do in the admin UI, and its edits are attributed to them. In the CMS they show as the person's name followed by "(via Claude)".
+
+The word that matters is current. The role is not copied into the token when it is made. It is read again on every request, so promoting someone, removing them or ending their access applies to their tokens at once, with nothing to reissue.
+
+<Figure
+  id="fig-tokens"
+  n={1}
+  height={510}
+  mobile="0 0 620 510"
+  label="An MCP request carries a bearer token. The server looks up the token's SHA-256 hash; an unknown, revoked or expired token gets 401. It then reads the owner's current access; an owner with no access gets 401. The tool list is filtered by the owner's role, the service layer checks the call again, and the write reaches Postgres as that person."
+  caption="How one MCP request is checked, from the token to the database."
+  notes={[
+    { k: 'A', at: [370, 44], y: 44, text: 'Each person makes their own tokens, with an expiry of 30, 90 or 365 days or none. A token is shown once.' },
+    { k: 'B', at: [370, 240], y: 240, text: 'Read on every call. Lodge heads\' access ends 20 weeks after the semester\'s Week 1 by default, and their tokens stop with it.' },
+    { k: 'C', at: [370, 302], y: 302, text: 'Tools the role cannot use are not registered for the request, so the agent never sees them.' },
+    { k: 'D', at: [370, 388], y: 388, text: 'A lodge head may edit only drafts in their own lodges, through the editor or the MCP alike.' },
+  ]}
+>
+  <BiaTokens />
+</Figure>
+
+## Hiding tools as well as refusing them
+
+<Block>
+Personal tokens made a second step possible. On 8 November the lodge head role came in: each lodge head may add and edit drafts in their own lodges and submit them for review, and submitted or published projects are locked for them. The same commit made the MCP list only the tools a token's role can use.<Ref n="3" />
+
+<Note n="3" slot="notes">The server is built per request, so the filter knows the caller before any tool is registered.</Note>
+</Block>
+
+I had two places to enforce a role, and I used both. The service layer checks every call, from the editor and the MCP alike, and that is the check that protects the data. The tool list is filtered as well, so a lodge head's Claude never sees exco tools or spends tokens on them. A lodge head sees 8 of the 42 tools.
+
+<Table id="tbl-tokens" caption="Table 1. MCP tools each role's token lists, from the endpoint tests">
+
+| Role | Tools listed |
+| --- | --- |
+| Superadmin | 42 |
+| Exco | 38 |
+| DAP exco | 26 |
+| AI Lodge exco | 20 |
+| Lodge head | 8 |
+
+</Table>
+
+The two checks read one table. Each role's capabilities are listed once, and both the service layer and the MCP's tool map name capabilities from it, so a change to a role reaches the editor, the service layer and the agent together.
+
+## What it cost
+
+<Block>
+The change added a tokens table and its migration, a tokens page, and a database lookup on every MCP request. Each person also has to create a token before their agent can do anything, where before one setting covered everyone.<Ref n="4" />
+
+<Note n="4" slot="notes">The token's last-used time is written at most once an hour, since it only feeds the tokens page.</Note>
+</Block>
+
+A tool list that differs by role is also easy to break without noticing, because nothing fails: a tool just appears or disappears. So the MCP endpoint tests write out by hand the tools each role should see and compare them with what the endpoint lists. They also check that a lodge head who calls an exco tool by name is still refused, and that unknown, revoked and expired tokens get a 401.
+
+Deleting projects and other content is left to the admin UI on purpose, so no token, whatever its role, can delete them through the MCP.
+
+What I got for it is an agent that is never more powerful than the person who started it, and a record of who changed what that stays true when the change came through Claude.

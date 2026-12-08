@@ -1,0 +1,21 @@
+/* Card host: the layer over the hero, each card's frame, and the leader line. */
+.card-layer{position:absolute;left:0;top:0;width:100%;height:0;z-index:20;pointer-events:none}
+.leader{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+
+/* The leader draws from the icon to the card, then the card grows out of its end. Closing reverses both. */
+.ld-line{fill:none;stroke:#141413;stroke-opacity:.8;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 110ms cubic-bezier(.5,0,.9,.5) 40ms}
+.ld.on .ld-line{stroke-dashoffset:0;transition:stroke-dashoffset 110ms cubic-bezier(.2,.7,.3,1)}
+.ld-dot{fill:#141413;opacity:0;transition:opacity 60ms linear 120ms}
+.ld.on .ld-dot{opacity:1;transition:opacity 50ms linear}
+.ld-tick{fill:none;stroke:#141413;stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity 40ms linear}
+.ld.on .ld-tick{opacity:.9;transition:opacity 60ms linear 90ms}
+
+.hc-frame{position:absolute;left:0;top:0;transform-origin:0 0;visibility:hidden;pointer-events:none}
+.hc-frame.is-open{visibility:visible}
+.hc-frame.is-in{pointer-events:auto}
+.hc-grow{opacity:0;transform:scale(.6);transition:transform 150ms cubic-bezier(.5,0,.85,.4),opacity 90ms linear 60ms}
+.hc-frame.is-in .hc-grow{opacity:1;transform:none;transition:transform 230ms cubic-bezier(.16,1,.3,1),opacity 70ms linear}
+.hc-root{position:relative;box-sizing:border-box}
+.ld.instant *,.hc-frame.instant .hc-grow{transition:none}
+html:not(.js) .card-layer{display:none}
+@media (prefers-reduced-motion:reduce){.ld *,.hc-grow,.hc-frame.is-in .hc-grow{transition:none}}

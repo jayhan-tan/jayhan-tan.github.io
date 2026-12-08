@@ -1,0 +1,41 @@
+.hc-sqlite__card{position:relative;width:300px;height:318px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.2))}
+.hc-sqlite__card.is-open{opacity:1;transition:opacity .08s ease-out}
+
+/* the file: it starts as its top third and unfolds downwards */
+.hc-sqlite__fold{position:absolute;inset:0;clip-path:inset(0 0 66% 0);transition:clip-path .16s ease-in}
+.hc-sqlite__card.is-open .hc-sqlite__fold{clip-path:inset(0);transition:clip-path .26s cubic-bezier(.3,.8,.3,1)}
+.hc-sqlite__paper{position:absolute;inset:0;border-radius:6px 0 8px 8px;background:#FBF8EF;clip-path:polygon(0 0,272px 0,300px 28px,300px 100%,0 100%)}
+.hc-sqlite__ear{position:absolute;right:0;top:0;width:28px;height:28px;border-radius:0 0 0 5px;background:linear-gradient(to top right,#D9D0BB 50%,rgba(217,208,187,0) 50%)}
+.hc-sqlite__body{position:absolute;left:18px;top:14px;width:264px}
+
+.hc-sqlite__file{display:flex;align-items:center;gap:7px;height:20px;margin-bottom:8px;font:600 12px/20px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#0B5C8C}
+.hc-sqlite__file svg{display:block}
+.hc-sqlite__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-sqlite__name{margin:0 0 2px;font:500 23px/27px "Newsreader",Georgia,serif;color:#141413}
+.hc-sqlite__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+
+.hc-sqlite__query{margin-top:10px;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413;white-space:pre}
+.hc-sqlite__prompt{color:#6B665A}
+.hc-sqlite__kw{font-weight:600;color:#0B5C8C}
+
+/* the table: each row folds out of the one above */
+.hc-sqlite__table{margin-top:6px;font:500 13px/24px "IBM Plex Mono",ui-monospace,Consolas,monospace}
+.hc-sqlite__head{display:flex;height:23px;border-radius:5px 5px 0 0;background:#0F6DA8;font-size:12px;font-weight:600;line-height:23px;color:#FFFFFF}
+.hc-sqlite__head span{padding-left:10px}
+.hc-sqlite__head .hc-sqlite__id{width:26px;border-right:1px solid #5FA3CD}
+.hc-sqlite__points{margin:0;padding:0;list-style:none;counter-reset:hc-sqlite-row}
+.hc-sqlite__points li{display:flex;min-height:24px;border:1px solid #A9CADD;border-top:0;background:#FFFEFA;color:#141413;counter-increment:hc-sqlite-row}
+.hc-sqlite__points li:nth-child(even){background:#EFF5F8}
+.hc-sqlite__points li:last-child{border-radius:0 0 5px 5px}
+.hc-sqlite__points li::before{content:counter(hc-sqlite-row);flex:none;width:26px;margin-right:10px;padding-left:9px;border-right:1px solid #A9CADD;color:#55524A}
+.hc-sqlite__head,.hc-sqlite__points li{transform-origin:50% 0;transform:perspective(320px) rotateX(-88deg);opacity:0;transition:transform .1s,opacity .1s}
+.hc-sqlite__card.is-open .hc-sqlite__head,.hc-sqlite__card.is-open .hc-sqlite__points li{transform:perspective(320px) rotateX(0);opacity:1;transition:transform .14s ease-out .14s,opacity .04s linear .14s}
+.hc-sqlite__card.is-open .hc-sqlite__points li:nth-child(1){transition-delay:.17s}
+.hc-sqlite__card.is-open .hc-sqlite__points li:nth-child(2){transition-delay:.2s}
+.hc-sqlite__card.is-open .hc-sqlite__points li:nth-child(n+3){transition-delay:.23s}
+
+.hc-sqlite__link{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #D6CFBD;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28;text-decoration:none}
+.hc-sqlite__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-sqlite__link:focus-visible{outline:2px solid #8A3C28;outline-offset:2px}
+
+.hc-sqlite__card.is-reduced,.hc-sqlite__card.is-reduced *,.hc-sqlite__card.is-reduced *::before{transition:none!important;animation:none!important}

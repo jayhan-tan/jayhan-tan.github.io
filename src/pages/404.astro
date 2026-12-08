@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+import '../styles/essay.css';
+---
+<Base title={`${site.notFound.title} | ${site.name}`}>
+<main class="wrap" id="main">
+  <div class="proj-head g12">
+    <div class="ph-text">
+      <h1 class="title is-post">{site.notFound.title}</h1>
+      <p class="lede">{site.notFound.body}</p>
+    </div>
+  </div>
+  <div class="end-actions"><a class="btn btn-primary" href="/">{site.notFound.home}</a></div>
+</main>
+</Base>

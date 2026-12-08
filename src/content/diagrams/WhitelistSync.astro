@@ -1,0 +1,37 @@
+---
+/* API key bot: how a model whitelist sync writes and checks each key (Figure 1 of the whitelist post). */
+---
+<defs><marker id="ah-wl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="120" y="14" width="300" height="42" rx="3"/>
+<text class="dt" x="270" y="40">Read allowed models from Notion</text>
+<path class="dl" d="M270 56V82" marker-end="url(#ah-wl)"/>
+<rect class="dn" x="120" y="84" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="109">Is the list empty?</text>
+<text class="ds" x="270" y="128">checked before any write</text>
+<path class="dl" stroke-dasharray="4 4" d="M420 114H478" marker-end="url(#ah-wl)"/>
+<text class="ds" x="449" y="106">empty</text>
+<rect class="dn dn-b" x="480" y="84" width="150" height="60" rx="3"/>
+<text class="dt" x="555" y="109">Stop</text>
+<text class="ds" x="555" y="128">nothing is written</text>
+<path class="dl" d="M270 144V170" marker-end="url(#ah-wl)"/>
+<text class="ds" x="322" y="162">has models</text>
+<rect class="dn" x="120" y="172" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="197">Write the list to each key</text>
+<text class="ds" x="270" y="216">models, plus the legacy pair</text>
+<path class="dl" d="M270 232V258" marker-end="url(#ah-wl)"/>
+<rect class="dn" x="120" y="260" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="285">Read the key back</text>
+<text class="ds" x="270" y="304">from the gateway</text>
+<path class="dl" d="M270 320V346" marker-end="url(#ah-wl)"/>
+<rect class="dn" x="120" y="348" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="373">Does it match the list?</text>
+<text class="ds" x="270" y="392">compared as sets</text>
+<path class="dl" stroke-dasharray="4 4" d="M420 378H478" marker-end="url(#ah-wl)"/>
+<text class="ds" x="449" y="370">no</text>
+<rect class="dn dn-b" x="480" y="348" width="150" height="60" rx="3"/>
+<text class="dt" x="555" y="373">Count the key</text>
+<text class="dt" x="555" y="393">as failed</text>
+<path class="dl" d="M270 408V462" marker-end="url(#ah-wl)"/>
+<text class="ds" x="290" y="440">yes</text>
+<rect class="dn dn-a" x="120" y="464" width="300" height="54" rx="3"/>
+<text class="dt" x="270" y="496">Count the key as restricted</text>

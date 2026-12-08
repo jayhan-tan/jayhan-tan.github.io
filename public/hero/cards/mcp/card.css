@@ -1,0 +1,34 @@
+.hc-mcp__card{position:relative;width:300px;height:254px;opacity:0;transform-origin:0 40%;transform:scale(.96);transition:opacity .16s ease-in,transform .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.2))}
+.hc-mcp__card.is-open{opacity:1;transform:none;transition:opacity .1s ease-out,transform .22s cubic-bezier(.2,.8,.3,1)}
+
+.hc-mcp__panel{position:absolute;left:0;top:20px;width:282px;height:234px;border-radius:12px;background:#FBF8EF}
+.hc-mcp__badge{position:absolute;left:259px;top:0;z-index:2;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#F4E2A1;box-shadow:inset 0 0 0 1.500px #141413}
+.hc-mcp__text{position:absolute;left:18px;top:34px;width:244px}
+.hc-mcp__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-mcp__name{margin:0 0 2px;font:500 23px/27px "Newsreader",Georgia,serif;color:#141413;letter-spacing:-.01em}
+.hc-mcp__sentence{margin:0;width:232px;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+
+/* the cable, the socket strip and the plugs */
+.hc-mcp__plugs{position:relative;margin-top:15px}
+.hc-mcp__cable{position:absolute;left:259px;bottom:calc(100% + 4px);width:4px;height:100px;border-radius:2px;background:#141413;transform-origin:50% 0;transform:scaleY(0);transition:transform .1s}
+.hc-mcp__card.is-open .hc-mcp__cable{transform:none;transition:transform .16s ease-in .04s}
+.hc-mcp__strip{position:absolute;left:247px;top:-5px;bottom:5px;width:28px;border-radius:8px;background:#2A2826}
+.hc-mcp__strip i{position:relative;display:block;height:40px}
+.hc-mcp__strip i::before{content:"";position:absolute;left:0;top:11px;width:10px;height:18px;border-radius:0 3px 3px 0;background:#141413}
+.hc-mcp__strip i::after{content:"";position:absolute;right:6px;top:17px;width:6px;height:6px;border-radius:50%;background:#5A564E;transition:background-color .1s}
+.hc-mcp__card.is-open .hc-mcp__strip i::after{background:#74D680;transition:background-color .01s linear .36s}
+.hc-mcp__card.is-open .hc-mcp__strip i:nth-child(2)::after{transition-delay:.46s}
+.hc-mcp__card.is-open .hc-mcp__strip i:nth-child(n+3)::after{transition-delay:.56s}
+
+.hc-mcp__points{margin:0;padding:0;list-style:none}
+.hc-mcp__points li{position:relative;width:240px;height:30px;box-sizing:border-box;margin-bottom:10px;padding:0 10px;border-radius:7px 3px 3px 7px;background:#DCE6D5;font:500 13px/30px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413;white-space:nowrap;transform:translateX(-14px);transition:transform .1s}
+.hc-mcp__points li::after{content:"";position:absolute;left:100%;top:9px;width:10px;height:12px;background:linear-gradient(#8E8A80 0,#8E8A80 3px,rgba(0,0,0,0) 3px,rgba(0,0,0,0) 9px,#8E8A80 9px)}
+.hc-mcp__card.is-open .hc-mcp__points li{transform:none;transition:transform .2s cubic-bezier(.3,1.500,.5,1) .18s}
+.hc-mcp__card.is-open .hc-mcp__points li:nth-child(2){transition-delay:.28s}
+.hc-mcp__card.is-open .hc-mcp__points li:nth-child(n+3){transition-delay:.38s}
+
+.hc-mcp__link{display:flex;justify-content:space-between;align-items:center;margin-top:0;padding-top:8px;border-top:1px solid #D6CFBD;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28;text-decoration:none}
+.hc-mcp__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-mcp__link:focus-visible{outline:2px solid #8A3C28;outline-offset:2px}
+
+.hc-mcp__card.is-reduced,.hc-mcp__card.is-reduced *,.hc-mcp__card.is-reduced *::before,.hc-mcp__card.is-reduced *::after{transition:none!important;animation:none!important}

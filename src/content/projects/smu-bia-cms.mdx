@@ -1,0 +1,106 @@
+---
+title: SMU BIA CMS and MCP server
+order: 2
+plate: PL. 03
+summary: A Postgres CMS and a 42-tool MCP server for the SMU Business Intelligence & Analytics Club website, so club leaders and AI agents can publish without a developer in the loop.
+meta: 2026 to present, in rollout
+lede: A content system and a 42-tool MCP server for the SMU Business Intelligence & Analytics Club website, so club leaders and AI agents publish without a developer in the loop.
+description: The CMS and MCP server behind smubia.com, the website of the SMU Business Intelligence & Analytics Club.
+image:
+  src: ../../assets/plates/plate-bia.webp
+  alt: Engraving of a sixteenth-century print shop with presses, compositors and hanging sheets.
+  caption: The Invention of Book Printing, Nova Reperta plate 4, Jan Collaert I, about 1600. The Metropolitan Museum of Art, public domain.
+  kind: plate
+spec:
+  - label: Stack
+    value: TypeScript, Next.js, React, Drizzle ORM, Neon Postgres, Model Context Protocol
+  - label: Editors
+    value: 27 lodge heads, rolling out
+  - label: Status
+    value: CMS in rollout, November 2026
+  - label: Role
+    value: Lead developer
+  - label: Links
+    links:
+      - text: smubia.com
+        href: https://www.smubia.com
+actions:
+  - text: Visit smubia.com
+    href: https://www.smubia.com
+---
+import BiaAccess from '../diagrams/BiaAccess.astro';
+
+## Context
+
+<Block>
+smubia.com is the public website of the SMU Business Intelligence & Analytics Club. It shows the club's two programmes, AI Lodge and the Data Associate Programme, and the projects their members build each semester. I am the club's Director, Infrastructure, and the main developer on the site.<Ref n="1" />
+
+<Note n="1" slot="notes">132 commits by 17 November 2026, including 40 since 2026-10-27. The site was started by earlier club developers in 2024; I have led the redesign since May 2026 and designed and built the CMS alone.</Note>
+</Block>
+
+All content lived in Redis blobs, edited through one admin page behind a single shared password. In practice every change, from a new cohort to a project write-up or a photo, went through me or another developer. That could not keep up with about 40 projects a semester, 9 lodges and a newsletter. The content is also relational (cohorts, lodges, people, projects, tracks and winners), which blobs modelled badly, and a shared password could not limit who edits what.
+
+The goal was to let club leaders manage their own content safely, and to let AI agents publish through tools rather than through a developer, so that I move from writing every write-up to approving them.
+
+## What I built
+
+I re-modelled the content as 19 relational tables in Drizzle ORM on Neon Postgres, with 16 migrations that run in the deploy build, and wrote an import script that moved the Redis content across. Local development uses PGlite, so it needs no database server. Google sign-in replaced the shared password, and five roles scope who edits what: superadmin, exco, AI Lodge exco, DAP exco and lodge heads.
+
+The editor covers cohort yearbooks and project pages, Hack Day tracks and winners, lodges and their heads, people, a photo manager with a live page preview, site links and the applications-open switches. The DAP newsletter is written, scheduled, test-sent and published from the CMS, and a public JSON feed serves the separate AI Lodge site.
+
+<Figure
+  id="fig-bia"
+  n={1}
+  height={400}
+  mobile="0 0 640 400"
+  label="Club leaders sign in with Google and edit through the CMS editor; AI agents use personal access tokens and the MCP server. Both write to one Postgres database, which serves smubia.com and a JSON feed for the AI Lodge site."
+  caption="Two ways in, one database: people through the editor, agents through the MCP server."
+  notes={[
+    { k: 'A', at: [610, 142], y: 142, text: 'Tools are filtered by role, so an agent acting with a lodge head\'s token can only touch that lodge.' },
+    { k: 'B', at: [470, 258], y: 258, text: 'A GitHub Action takes a nightly pg_dump and keeps it for 30 days.' },
+    { k: 'C', at: [530, 355], y: 355, text: 'The separate AI Lodge site reads its content from this feed.' },
+  ]}
+>
+  <BiaAccess />
+</Figure>
+
+## The MCP server
+
+<Block>
+The CMS also runs an MCP server with 42 tools, built on mcp-handler. The tools cover cohorts, projects and their status, track winners, image upload, lodges, people, photos, site links, newsletter issues and DAP project groups. The club's deploy pipeline already ran in Claude Code, so giving it tools to write to the CMS meant a project's write-up could be drafted from the student's reflection in the same session that deployed it. All 41 S1 hackathon projects and their 5 winners were recorded this way.<Ref n="2" />
+
+<Note n="2" slot="notes">The pipeline uses a Claude Code skill that turns a student's reflection into a draft project page through these tools.</Note>
+</Block>
+
+## Decisions that mattered
+
+<Block>
+**One service layer for every writer.** The editor, the MCP server and the newsletter cron all call the same service functions, with the same validation, permission checks, one-winner-per-track rule and cache revalidation. An agent cannot do anything through a tool that the editor would refuse.<Ref n="3" />
+
+<Note n="3" slot="notes">Since 27 November, each role's capabilities are one table that the editor, the service layer and the MCP tool list all read.</Note>
+</Block>
+
+**Agents act as a person.** The MCP server started with one shared token and exco rights. Two days later I replaced it with personal access tokens: each token acts as its owner, with their role read again on every call, and its edits are attributed to them. A lodge head's token lists 8 of the 42 tools. The full story, with what it cost, is in [why the club CMS's agent acts as the person who made its token](/writing/agent-token-acts-as-its-owner/).
+
+**Lodge heads draft, I approve.** A lodge head adds and edits drafts in their own lodges and submits them for review. Submitted and published projects are locked for them, in the editor and in the service layer, and AI Lodge exco or above returns a project to draft. Their access ends 20 weeks after the semester's Week 1 by default, and their sign-in and tokens stop with it.
+## A failure and the lesson
+
+Before the CMS, navigation on the public site hung. Public project reads went through the Redis client's no-store fetch, which forced the home page, the projects page and every project page to render per request. Caching those reads with tag-based revalidation fixed it, with admin changes revalidating the tag. The CMS kept that rule: every write in the service layer revalidates the cached pages it touches. It also shaped the MCP server, which buffers each response so that a tool's revalidation runs before the request ends; Next.js applies it only to work done by then.
+
+The same pass converted heavy SVG and PNG assets to WebP, taking a 5 MB file to about 10 KB and a 1.7 MB file to about 16 KB, and the site passed WCAG AA with a skip link, reduced-motion support, focus rings and a 12 px text floor. In the editor, I removed a double render on every save, counted projects in review instead of loading them all, made the schedule save a single validated upsert and parallelised reorders.
+
+## Results
+
+The CMS is rolling out to 27 lodge heads, three for each of the 9 lodges. Lodge heads draft and review their members' project write-ups and I approve them, so writing and reviewing no longer depend on one person.
+
+<Table id="tbl-bia" caption="Table 1. The CMS in figures">
+
+| Measure | Value |
+| --- | --- |
+| MCP tools | 42, filtered by role |
+| Schema | 19 tables, 16 migrations |
+| Roles | 5 |
+| Projects published through the MCP | 41 S1 hackathon projects and 5 winners |
+| Backups | Nightly pg_dump, kept 30 days |
+
+</Table>

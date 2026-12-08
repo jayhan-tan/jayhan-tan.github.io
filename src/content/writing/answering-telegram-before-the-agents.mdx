@@ -1,0 +1,76 @@
+---
+title: Answering Telegram before the agents do
+date: 2026-12-02
+summary: Why LifeOS acknowledges every Telegram update at once and runs it from an in-memory queue, and what moving to a webhook switched off.
+description: How LifeOS stopped long agent runs from turning one Telegram message into duplicate replies, the durability it gave up, and the overnight jobs the move left without a start.
+---
+import LifeosWebhook from '../diagrams/LifeosWebhook.astro';
+
+[LifeOS](/projects/lifeos/) is my personal assistant on Telegram. One message can start a chain of agents: the orchestrator consults a specialist, reads the answer, then consults another. I estimate a direct answer at about 2 to 5 seconds and a chained one at about 20 to 60 seconds. That is a long time to hold one HTTP request open.
+
+## One request per agent run
+
+<Block>
+On 23 March 2026 I moved LifeOS's entry point from the daemon's polling loop to its FastAPI app, so Telegram delivers each update to a webhook. The tool-trace viewer I added the same day is served by the same app.<Ref n="1" /> In the first version, the webhook route parsed the update, awaited the bot's handlers and only then returned 200 OK. The handlers are where the agents run.
+
+<Note n="1" slot="notes">Every reply links to its trace: the tree of orchestrator and specialist calls, with their inputs, outputs and errors.</Note>
+</Block>
+
+So the route held each request open for the length of an agent run. When a run was long, Telegram retried the update, and each retry ran the same message through the agents again. The result was duplicate replies.
+
+## The options
+
+I saw three ways to handle it.
+
+- **Keep the work inside the request.** It is the simplest, and it leaves the problem in place: any run long enough to be retried still produces a second reply.
+- **Acknowledge at once and queue durably.** Write each update to disk before returning 200, and have a worker take it from there. Nothing is lost on a restart, at the price of another store to run.
+- **Acknowledge at once and queue in memory.** Return 200 straight away, keep the update in a queue inside the process, and accept that the queue does not survive a restart.
+
+I took the third. The code and the README both say the queue is deliberately in memory and does not survive restarts: I chose simplicity over durability and wrote the trade-off down beside the feature.
+
+## What I built
+
+<Block>
+The route checks Telegram's secret-token header, parses the update and hands it to a worker. The worker holds an asyncio queue and a single task that takes updates from it one at a time. Before an update is queued, its ID is looked up in two sets: updates still in flight, and the last 10,000 the worker finished. A match is skipped. Either way, the route returns 200 OK at once.<Ref n="2" />
+
+<Note n="2" slot="notes">A skipped duplicate gets the same 200 as a new update, and the skip is logged with its reason: already in flight or already processed.</Note>
+</Block>
+
+<Figure
+  id="fig-webhook"
+  n={1}
+  height={430}
+  mobile="0 0 660 430"
+  label="A Telegram update arrives at the webhook route, which checks the secret-token header and parses it. If its ID is in flight or recently done it is skipped; otherwise it joins an in-memory asyncio queue. Either way the route returns 200 OK at once. A single worker task runs the handlers. On success the ID joins the recent set; on error the failure is only logged, because Telegram already has its 200."
+  caption="One Telegram update, from the webhook route to the worker."
+  notes={[
+    { k: 'A', at: [300, 130], y: 130, text: 'The route no longer waits for the agents, so the length of a run no longer decides whether Telegram sends the update again.' },
+    { k: 'B', at: [640, 216], y: 216, text: 'Two sets guard the queue: IDs in flight, and the last 10,000 done, dropped oldest first.' },
+    { k: 'C', at: [640, 302], y: 302, text: 'One worker task, so a second message waits for the first one\'s agents.' },
+    { k: 'D', at: [640, 388], y: 388, text: 'An ID counts as done only on success. It leaves the in-flight set either way.' },
+  ]}
+>
+  <LifeosWebhook />
+</Figure>
+
+The worker marks an ID as done only when its run succeeds, and removes it from the in-flight set whether it succeeded or not. Once more than 10,000 IDs are held, the oldest are dropped first, so the memory it needs has a ceiling.
+
+## What it cost
+
+Updates waiting in the queue are lost if the process restarts. That is the trade-off I chose.
+
+A failed run is not retried. Telegram already has its 200, so it will not send the update again; the worker logs the error and moves on to the next one.
+
+Messages are handled in order, one at a time. A second message waits for the agents working on the first.
+
+## What the move switched off
+
+<Block>
+The larger cost was in the move itself, not the queue. The daemon's entry point did more than poll Telegram: it created the scheduler and initialised the modules that scheduled jobs call into. The FastAPI startup did neither. From 23 March, nothing in the new entry point started the scheduler, so neither the overnight reflection cycle nor the tasks scheduled through the bot could fire.<Ref n="3" />
+
+<Note n="3" slot="notes">The overnight cycle is the digest, synthesis and reflection pipeline described on the LifeOS project page.</Note>
+</Block>
+
+On 27 March I moved startup into one function shared by both entry points, and it started the scheduler. That was half the fix. The jobs now fired, but into a background runner and a scheduling module that had never been given the agent runtime, and each stopped at its first check: an assertion that it had been initialised. The fix on 14 April makes the FastAPI startup call the same initialisation the daemon always had.
+
+What I take from it: the queue was a decision I made and wrote down, and its costs are the ones I expected. The startup gap was a decision I did not know I was making. When two entry points start the same system, they should share one startup function from the first day, which is where the 27 March fix began and the 14 April fix finished.

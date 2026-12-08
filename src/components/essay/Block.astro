@@ -1,0 +1,8 @@
+---
+/* A paragraph group with its margin notes. In MDX: <Block> text with <Ref n="1" /> ... <Note n="1" slot="notes">...</Note> </Block>.
+   On wide screens the notes sit in the margin; below 1180px they fold inline under the text. */
+---
+<div class="blk">
+  <div class="blk-text"><slot /></div>
+  <div class="sns"><slot name="notes" /></div>
+</div>

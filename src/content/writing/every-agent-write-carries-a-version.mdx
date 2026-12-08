@@ -1,0 +1,76 @@
+---
+title: Why every agent write in crumbs carries a version
+date: 2026-12-02
+summary: How crumbs stops a coding agent from acting on an old copy of a ticket, and the two holes I found in the rule later.
+description: Why every write an agent makes in crumbs must carry the ticket's current version, how the rule grew a cheaper tier, and the two holes I closed afterwards.
+---
+import CrumbsVersions from '../diagrams/CrumbsVersions.astro';
+
+crumbs is my ticket system for working with coding agents. Claude Code, Codex and claude.ai all read and change the same tickets through its MCP server, and so do I, from the web and Telegram. That puts several writers on one ticket, and most of them are models working from whatever they read some minutes ago.
+
+The failure I cared about was simple. I leave a comment on a ticket, and an agent that read the ticket before my comment changes it anyway. Nothing in the agent's context tells it that the ticket moved on. Agents must read the latest state, including my comments, before they change a ticket.
+
+## Rules in the server, not the prompt
+
+The obvious fix is an instruction: read the ticket again before you change it. I had already decided against relying on the model for checks like this, because an MCP tool runs only when the model chooses to call it, and server instructions fade over a long session.
+
+<Block>
+So I used optimistic concurrency, enforced in the server. On 16 November 2026, the first day of the build, `get_ticket` started returning a version: a fingerprint of the ticket's fields, labels, links, captures and newest activity. Every MCP write must carry it. A missing or stale version is refused with a message saying to read the ticket first, and a successful write returns the new version.<Ref n="1" />
+
+<Note n="1" slot="notes">Writes that touch several tickets, such as a merge, take a map of versions and reject the whole transaction if any entry is wrong. The REST API behind the web interface takes no versions.</Note>
+</Block>
+
+<Figure
+  id="fig-versions"
+  n={1}
+  height={470}
+  mobile="0 0 660 392"
+  label="An agent reads a ticket and gets a full version or, from a brief read, a note_version. It writes with that token. The server takes the write lock, then checks the token: a current one is applied and a new version returned, a stale one is refused with what changed, and a note-tier token used for a bigger write is refused with an instruction to read in full."
+  caption="What happens to an agent's write, by the version it carries."
+  notes={[
+    { k: 'A', at: [420, 44], y: 44, text: 'A full read is about 3k tokens. A brief read returns the state and the newest comment.' },
+    { k: 'B', at: [420, 216], y: 216, text: 'Taken before the check, so nothing can change between the check and the write.' },
+    { k: 'C', at: [620, 320], y: 320, text: 'A brief read allows a note and git refs, nothing else.' },
+    { k: 'D', at: [320, 372], y: 392, text: 'New comments in full, fields old to new, a description diff and a fresh version. Over 8,000 characters, it asks for a full read.' },
+  ]}
+>
+  <CrumbsVersions />
+</Figure>
+
+The order inside the server matters. The write lock is taken before the version is compared, so no other writer can slip a change in between the check and the write.
+
+## Making the rule cheap enough to follow
+
+The first version was too strict in places that had nothing to do with my instructions. Triage filling in a ticket's summary, or a linked ticket being renamed, changed the fingerprint, so agents were refused for changes they did not need to see. Versions now ignore summary-only writes and the titles and statuses of neighbouring tickets.
+
+<Block>
+The bigger cost was the read itself. A full read is about 3k tokens, and an agent that only wants to post a progress note does not need the whole description again. On 24 November I added a brief read that returns a `note_version`. It covers what the brief read shows, including the newest comment, and the server accepts it only for a note or a git ref. Anything else is refused with an instruction to read in full.<Ref n="2" />
+
+<Note n="2" slot="notes">I rejected dropping versions for notes altogether. An agent must not post "shipped" past a new "hold" comment, so even a note checks the newest comment.</Note>
+</Block>
+
+My rule for the tiers was that a cheap read must never unlock a big change. A write made with a note-tier token hands back another note-tier token, never a full version.
+
+<Block>
+The same day, refusals got more useful. Every version the server hands out is now stored with the ticket's state at that moment, the newest 20 per ticket. A stale write is refused with what changed since: new comments in full, fields as old and new values, a description diff and a fresh version. Before that, one new comment cost the agent a full re-read.<Ref n="3" />
+
+<Note n="3" slot="notes">The versions themselves stay opaque hashes, which is why the state behind them has to be kept on the server.</Note>
+</Block>
+
+## Two holes I found later
+
+<Block>
+On 27 November I found that the tiers leaked. Adding a link and attaching a file need no version, so an agent can do them without reading the ticket. But both returned a full version. An agent that had never read the ticket, or held only a brief read, could take that version and change the status, the description or the labels. They now return note-tier tokens only, so a full version comes only from a full read or a write made with one.<Ref n="4" />
+
+<Note n="4" slot="notes">I wrote the tests first, then the fix, and updated the tool descriptions and server instructions in the same commit.</Note>
+</Block>
+
+The second hole was in the lock. `get_ticket` looks like a read, but it also writes, because it records the version it issues. It ran in an ordinary deferred transaction. In SQLite's WAL mode, a transaction that reads and then writes fails at once with "database is locked" if another connection commits in between. `get_ticket`, `create_ticket` and `create_project` now take the write lock first, like every other tool that writes.
+
+## What it cost
+
+Every change an agent makes now costs a read before it, and the server keeps a table of issued versions to explain refusals. The rule has two tiers, and the first hole sat on the edge between them, in tools that never asked for a version at all.
+
+A version also proves less than it seems to. It shows that an agent saw the latest state, not that it understood it. The instructions still ask agents to read linked decisions before they build, and a comment never authorises work on its own.
+
+What I got for it is the thing I wanted: an agent cannot overwrite a newer instruction from me, or another writer's change, that it has not seen.

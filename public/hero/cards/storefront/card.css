@@ -1,0 +1,25 @@
+.hc-storefront__card{position:relative;width:300px;height:306px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.2))}
+.hc-storefront__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-storefront__art{display:block;position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+
+.hc-storefront__awning{transform-box:view-box;transform-origin:150px 2px;transform:scaleY(.45);transition:transform .14s ease-in}
+.hc-storefront__card.is-open .hc-storefront__awning{transform:none;transition:transform .34s cubic-bezier(.3,1.6,.5,1)}
+
+/* the window: the words sit inside and the shutter rolls up off them */
+.hc-storefront__window{position:absolute;left:22px;top:70px;width:256px;height:152px;overflow:hidden;border-radius:2px;background:#FFFBEF;box-shadow:inset 0 6px 6px -4px rgba(84,58,30,.22)}
+.hc-storefront__text{position:absolute;left:14px;top:9px;width:228px}
+.hc-storefront__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-storefront__name{margin:1px 0 4px;font:500 20px/23px "Newsreader",Georgia,serif;color:#141413}
+.hc-storefront__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+.hc-storefront__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-storefront__shutter{position:absolute;left:0;top:0;width:100%;height:100%;background:#C9C2B0 repeating-linear-gradient(180deg,#D5CFBF 0 7px,#B5AE9B 7px 9px,#C9C2B0 9px 12px);border-bottom:6px solid #8E8A80;box-sizing:border-box;transition:transform .16s ease-in}
+.hc-storefront__card.is-open .hc-storefront__shutter{transform:translateY(-101%);transition:transform .32s cubic-bezier(.3,.7,.2,1) .03s}
+
+/* the counter's chat bubble */
+.hc-storefront__bubble{position:absolute;left:24px;top:246px;width:252px;box-sizing:border-box;padding:0 14px;border-radius:14px 14px 14px 4px;background:#FFFDF8;border:1px solid #D6CFBD;transform-origin:8px 100%;opacity:0;transform:scale(.7);transition:opacity .1s,transform .12s ease-in}
+.hc-storefront__card.is-open .hc-storefront__bubble{opacity:1;transform:none;transition:opacity .08s ease-out .12s,transform .24s cubic-bezier(.3,1.6,.5,1) .12s}
+.hc-storefront__link{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28;text-decoration:none}
+.hc-storefront__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-storefront__link:focus-visible{outline:2px solid #9A4630;outline-offset:2px}
+
+.hc-storefront__card.is-reduced,.hc-storefront__card.is-reduced *{transition:none!important;animation:none!important}

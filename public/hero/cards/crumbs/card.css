@@ -1,0 +1,25 @@
+.hc-crumbs__card{position:relative;width:300px;height:222px;opacity:0;transform:translateX(-14px);transition:opacity .16s ease-in,transform .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.24)) drop-shadow(0 1px 2px rgba(84,58,30,.24))}
+.hc-crumbs__card.is-open{opacity:1;transform:none;transition:opacity .1s ease-out,transform .26s cubic-bezier(.3,1.3,.5,1)}
+.hc-crumbs__art{display:block;position:absolute;left:0;top:0;overflow:visible}
+
+.hc-crumbs__behind{transform-box:view-box;transform-origin:150px 110px;transition:transform .14s ease-in}
+.hc-crumbs__card.is-open .hc-crumbs__behind{transform:rotate(-3deg);transition:transform .3s cubic-bezier(.3,1.4,.5,1) .16s}
+
+.hc-crumbs__crumb{opacity:0;transform:translateY(-64px);transition:opacity .1s,transform .1s}
+.hc-crumbs__card.is-open .hc-crumbs__crumb{opacity:1;transform:none;transition:opacity .06s linear calc(var(--i)*90ms + 240ms),transform .32s cubic-bezier(.35,1.7,.55,1) calc(var(--i)*90ms + 240ms)}
+.hc-crumbs__specks{opacity:0;transition:opacity .1s}
+.hc-crumbs__card.is-open .hc-crumbs__specks{opacity:1;transition:opacity .12s ease-out .62s}
+.hc-crumbs__tick{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .1s}
+.hc-crumbs__card.is-open .hc-crumbs__tick{stroke-dashoffset:0;transition:stroke-dashoffset .12s ease-out calc(var(--i)*90ms + 590ms)}
+
+.hc-crumbs__text{position:absolute;left:96px;top:25px;width:188px;opacity:0;transition:opacity .12s ease-in}
+.hc-crumbs__card.is-open .hc-crumbs__text{opacity:1;transition:opacity .16s ease-out .08s}
+.hc-crumbs__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#C2B8A3}
+.hc-crumbs__name{margin:1px 0 4px;font:500 24px/28px "Newsreader",Georgia,serif;color:#FAF6EA}
+.hc-crumbs__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#F1EBDC}
+.hc-crumbs__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#F1EBDC}
+.hc-crumbs__link{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #3B332A;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#F0A24E;text-decoration:none}
+.hc-crumbs__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-crumbs__link:focus-visible{outline:2px solid #F0A24E;outline-offset:3px}
+
+.hc-crumbs__card.is-reduced,.hc-crumbs__card.is-reduced *{transition:none!important;animation:none!important}

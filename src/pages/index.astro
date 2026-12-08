@@ -1,0 +1,135 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Anchor from '../components/Anchor.astro';
+import About from '../content/home/about.mdx';
+import site from '../data/site.json';
+import { formatDate, isoDate } from '../lib/dates';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getCollection('writing', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const s = site.sections;
+const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : site.writing.entries}`;
+---
+<Base>
+<main id="main">
+  <Hero />
+
+  <div class="band plain">
+    <div class="wrap">
+      <section id="about" aria-labelledby="h-about">
+        <div class="sec-head"><div class="sec-title"><h2 id="h-about">{s.about.title}</h2></div><p class="mono range">{s.about.range}</p></div>
+        <div class="about g12">
+          <div class="body"><About components={{ Anchor }} /></div>
+          <dl>
+            {site.facts.map((f) => (<><dt>{f.label}</dt><dd>{f.value}</dd></>))}
+          </dl>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="band tint">
+    <div class="wrap">
+      <section id="projects" aria-labelledby="h-projects">
+        <div class="sec-head"><div class="sec-title"><h2 id="h-projects">{s.projects.title}</h2></div><p class="mono range">{s.projects.range}</p></div>
+        <ul class="cards">
+          {projects.map((p) => (
+            <li>
+              <a class="card" href={`/projects/${p.id}/`}>
+                <div class={`plate${p.data.image.kind === 'plate' ? ' is-plate' : ''}`}>
+                  <Image src={p.data.image.src} alt={p.data.image.alt} widths={[400, 800]} sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 400px" loading="lazy" />
+                </div>
+                <h3>{p.data.title}</h3>
+                <p>{p.data.summary}</p>
+                <p class="meta mono"><b>{p.data.plate}</b><span>{p.data.meta}</span></p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="band plain">
+    <div class="wrap">
+      <section id="writing" aria-labelledby="h-writing">
+        <div class="sec-head"><div class="sec-title"><h2 id="h-writing">{s.writing.title}</h2></div><p class="mono range">{entries}</p></div>
+        <ol class="posts">
+          {posts.map((p) => (
+            <li class="post"><a href={`/writing/${p.id}/`}>
+              <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+              <h3>{p.data.title}</h3>
+              <p>{p.data.summary}</p>
+            </a></li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <div class="band tint">
+    <div class="wrap">
+      <section id="contact" aria-labelledby="h-contact">
+        <div class="sec-head"><div class="sec-title"><h2 id="h-contact">{s.contact.title}</h2></div></div>
+        <div class="g12">
+          <ul class="links">
+            {site.contact.map((c) => <li><span class="k">{c.label}</span><a href={c.href}>{c.text}</a></li>)}
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</Base>
+
+<style is:global>
+  /* about */
+  .about .body{grid-column:1 / span 7}
+  .about .body p{font-size:clamp(1.25rem,1.7vw,1.4rem);line-height:1.55;text-wrap:pretty}
+  .about .body p+p{margin-top:1em}
+  .about dl{grid-column:9 / span 4;border-top:1px solid var(--ink);align-self:start;font-family:var(--sans)}
+  .about dt{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:14px}
+  .about dd{margin:0;font-family:var(--serif);font-size:1.0625rem;line-height:1.45;padding-bottom:14px;border-bottom:1px solid var(--hair-2)}
+
+  /* projects */
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,4vw,52px) var(--col-gap);list-style:none;padding:0}
+  .card{display:block;text-decoration:none;color:inherit}
+  .card:hover .plate,.card:focus-visible .plate{border-color:var(--ink)}
+  .card h3{font-family:var(--serif);font-weight:600;font-size:1.55rem;line-height:1.15;letter-spacing:-.01em;margin:16px 0 8px;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.18em;transition:text-decoration-color .15s ease-out}
+  .card:hover h3,.card:focus-visible h3{text-decoration-color:currentColor}
+  .card p{font-size:1.0625rem;line-height:1.55;color:#34332F;max-width:46ch;text-wrap:pretty}
+  .card .meta{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;font-size:.75rem;color:var(--muted)}
+
+  /* writing */
+  .posts{list-style:none;padding:0;border-top:1px solid var(--hair-2)}
+  .post a{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:baseline;padding:22px 0 24px;border-bottom:1px solid var(--hair-2);text-decoration:none}
+  .post time{grid-column:1 / span 2;font:400 .8125rem var(--mono);color:var(--muted);white-space:nowrap}
+  .post h3{grid-column:3 / span 6;font-family:var(--serif);font-weight:600;font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.2;letter-spacing:-.01em}
+  .post p{grid-column:9 / span 4;color:var(--muted);font-size:1.0625rem;line-height:1.5}
+  .post a:hover h3,.post a:focus-visible h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+  .post a:hover{background:var(--beige)}
+
+  /* contact */
+  .links{grid-column:1 / span 8;list-style:none;padding:0;border-top:1px solid var(--ink)}
+  .links li{display:grid;grid-template-columns:7.5rem 1fr;align-items:baseline;gap:12px;padding:20px 0;border-bottom:1px solid var(--hair-2)}
+  .links .k{font:700 .75rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .links a{font-family:var(--serif);font-weight:500;font-size:clamp(1.25rem,2.1vw,1.7rem);letter-spacing:-.005em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;overflow-wrap:anywhere;padding:4px 0}
+  .links a:hover{color:var(--clay-ink)}
+
+  @media (max-width:1000px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .about .body,.about dl{grid-column:1 / -1}
+    .about dl{margin-top:28px}
+    .links{grid-column:1 / -1}
+    .post time{grid-column:1 / -1;margin-bottom:4px}
+    .post h3{grid-column:1 / -1}
+    .post p{grid-column:1 / -1;margin-top:4px}
+  }
+  @media (max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .links li{grid-template-columns:1fr;gap:2px}
+  }
+</style>

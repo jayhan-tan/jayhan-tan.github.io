@@ -1,0 +1,26 @@
+.hc-coffee-bar .hc-coffee-bar__card{position:relative;width:300px;height:272px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.18))}
+.hc-coffee-bar .hc-coffee-bar__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-coffee-bar .hc-coffee-bar__art{display:block;position:absolute;left:0;top:0;overflow:visible}
+
+/* each piece is set down on the shelf in the order the sentence lists it */
+.hc-coffee-bar .is-open .hc-coffee-bar__obj{animation:hc-coffee-bar-set .3s cubic-bezier(.3,.7,.4,1) var(--d) backwards}
+@keyframes hc-coffee-bar-set{from{opacity:0;transform:translateY(-18px)}45%{opacity:1}72%{transform:translateY(1.5px)}}
+
+.hc-coffee-bar .hc-coffee-bar__needle{transform-box:view-box;transform-origin:37px 203px;transform:rotate(-125deg);transition:transform .15s ease-in}
+.hc-coffee-bar .is-open .hc-coffee-bar__needle{transform:rotate(38deg);transition:transform .4s cubic-bezier(.3,1.4,.5,1) .4s}
+.hc-coffee-bar .hc-coffee-bar__brew{transform:translateY(19px);transition:transform .15s ease-in}
+.hc-coffee-bar .is-open .hc-coffee-bar__brew{transform:translateY(0);transition:transform .32s ease-out .56s}
+
+.hc-coffee-bar .hc-coffee-bar__drip{opacity:0}
+.hc-coffee-bar .is-open .hc-coffee-bar__drip{animation:hc-coffee-bar-drip 2.4s ease-in 1s infinite}
+@keyframes hc-coffee-bar-drip{0%{opacity:0;transform:translateY(-2px)}8%{opacity:1}30%{opacity:1;transform:translateY(10px)}34%,100%{opacity:0;transform:translateY(10px)}}
+
+.hc-coffee-bar .hc-coffee-bar__text{position:absolute;left:26px;top:16px;width:250px;opacity:0;transition:opacity .12s ease-in}
+.hc-coffee-bar .is-open .hc-coffee-bar__text{opacity:1;transition:opacity .16s ease-out .06s}
+.hc-coffee-bar .hc-coffee-bar__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-coffee-bar .hc-coffee-bar__name{margin:2px 0 4px;font:500 23px/28px "Newsreader",Georgia,serif;color:#141413}
+.hc-coffee-bar .hc-coffee-bar__sentence{margin:0;font:400 15.5px/21px "Newsreader",Georgia,serif;color:#141413}
+.hc-coffee-bar .hc-coffee-bar__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-coffee-bar .hc-coffee-bar__link{display:block;margin-top:6px;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28}
+
+.hc-coffee-bar .is-reduced,.hc-coffee-bar .is-reduced *{transition:none!important;animation:none!important}

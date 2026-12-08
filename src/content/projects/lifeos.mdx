@@ -1,0 +1,80 @@
+---
+title: LifeOS
+order: 5
+plate: PL. 06
+summary: A Telegram assistant where one orchestrator agent routes requests to seven specialist agents, with a nightly pipeline that reflects on the day.
+meta: 2025 to present, runs daily
+lede: A Telegram assistant where one orchestrator agent routes each request to seven specialist agents, and an overnight pipeline scores how well its own advice is working.
+description: LifeOS, a self-hosted multi-agent personal assistant on Telegram, built with Pydantic AI.
+image:
+  src: ../../assets/plates/plate-lifeos.webp
+  alt: A brass astrolabe with a rule across its face, printed in black and clay halftone.
+  caption: Astrolabe, Regiomontanus, 1462. The Metropolitan Museum of Art, public domain.
+  kind: plate
+spec:
+  - label: Stack
+    value: Python, asyncio, Pydantic AI, Pydantic Logfire, FastAPI, SQLite
+  - label: Agents
+    value: "18: an orchestrator, 7 specialists and 10 in the background"
+  - label: Status
+    value: Runs daily, development paused
+  - label: Role
+    value: Solo builder
+  - label: Cost
+    value: About US$5 a month
+---
+import LifeosFlow from '../diagrams/LifeosFlow.astro';
+
+## Context
+
+I built LifeOS to learn agent engineering hands-on: multi-agent orchestration, tool integrations, observability and prompt iteration, in a system I use every day rather than a demo. It is one Telegram chat for learning, wellness and reflection. An orchestrator agent takes text, voice and photos and delegates to specialists, and a background pipeline reviews each day overnight and scores how well the system's own advice is working.
+
+## Orchestration
+
+<Block>
+One orchestrator routes each request to 7 specialist agents: learning, health, research, finance, infrastructure, analyst and geopolitical. Each specialist is exposed as a consult tool, and the tool's docstring is the routing signal, so improving routing usually means rewriting a docstring rather than code. I forced tools to run one at a time so the orchestrator can chain specialists: the finance agent names the factors, then the geopolitical agent assesses them. The alternative, asking every specialist the same generic question in parallel, is faster and less useful.<Ref n="1" />
+
+<Note n="1" slot="notes">The trade-off is latency: about 2 to 5 seconds for a direct answer, about 20 to 60 seconds for a chained one. Both are my estimates.</Note>
+</Block>
+
+Each specialist runs in its own session, so its history does not leak into the others, and a limit of 15 tool calls per run guards against runaway loops. All 18 agents are Markdown files whose frontmatter sets the model, toolsets and execution mode, so adding an agent means adding a file. Because prompts are plain files, agents can propose edits to their own prompts as GitHub pull requests, and merging the pull request is the approval that puts the change live.
+
+<Figure
+  id="fig-lifeos"
+  n={1}
+  height={430}
+  mobile="0 0 640 420"
+  label="A Telegram message goes to the orchestrator, which consults the 7 specialist agents in turn. Overnight, a pipeline runs digest, synthesis through 6 lenses, follow-through reflection and 7-day meta-reflection."
+  caption="By day, a request through the orchestrator; overnight, the reflection pipeline."
+  notes={[
+    { k: 'A', at: [470, 130], y: 130, text: 'Tools run one at a time, so one specialist\'s answer can feed the next question.' },
+    { k: 'B', at: [470, 216], y: 216, text: 'Each specialist runs in its own session.' },
+    { k: 'C', at: [240, 366], y: 404, text: 'Synthesis reads only today\'s digest, so earlier outputs cannot inflate topics I did not return to.' },
+  ]}
+>
+  <LifeosFlow />
+</Figure>
+
+## The overnight pipeline
+
+Background agents run each day's cycle. A digest compresses the day's events, six synthesis agents read it through their own lenses (curiosity, health, pattern, project, tone and the system itself), a daily reflection scores follow-through on past advice per domain as acted on, partially, ignored or no data, and a meta-reflection reads score trends over 7 days. A logical day ends at 04:00, an empty-day guard skips the run and its token spend on days with no messages, and an inactivity trigger can start the cycle early.
+
+## What went wrong
+
+<Block>
+The reflection loop fed on itself. When synthesis saw its own earlier outputs, topics I had mentioned once kept resurfacing and were reinforced although I had not returned to them. I made synthesis stateless, reading today's digest only, moved cross-day comparison into the reflection stages, and made follow-through scoring separate "no data" from "ignored", so missing evidence no longer counted as failure.<Ref n="2" />
+
+<Note n="2" slot="notes">What I would do differently: start with fewer agents. Every new specialist adds routing ambiguity, overlapping scope and more prompts and traces to maintain.</Note>
+</Block>
+
+## The back end
+
+A FastAPI webhook acknowledges each Telegram update at once and hands it to an in-memory worker queue that skips update IDs it has already seen. Before that, the route held the request open for the whole agent run, and Telegram's retries during long runs produced duplicate replies. The queue does not survive a restart, which I accepted for the simplicity. The full story, including the overnight jobs that the move to the webhook left without a start, is in [answering Telegram before the agents do](/writing/answering-telegram-before-the-agents/).
+
+An append-only SQLite event log is the single source of truth; the overnight pipeline reads the day from it. Chat history is versioned, with large tool returns truncated before they are stored and old turns trimmed. The web tools fetch pages with a Playwright fallback for JavaScript-heavy sites, search with Brave and pull YouTube transcripts, all cached by URL. A decorator-based policy gate classifies every tool by risk (suggest, requires approval or disallowed) ahead of enforcing it.
+
+## Observability and cost
+
+Pydantic Logfire traces every agent run, model request and tool call, with custom spans for the overnight stages, orchestrator turns and voice transcription, and warnings when a run hits the tool-call limit. Every Telegram reply links to a tool-trace viewer that shows the tree of orchestrator and specialist calls with their inputs, outputs and errors. Prompt iteration ran on three signals: traces showing wrong routing or tool misuse, swapping models per agent, and follow-through scores as feedback on whether advice prompts worked.
+
+I matched model size to the job, from nano models for scheduled tasks to larger ones for digest and reflection, which keeps the running cost to about US$5 a month. I built it from December 2025 to April 2026. Development is paused, and it still runs daily on a home server.

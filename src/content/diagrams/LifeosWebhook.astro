@@ -1,0 +1,36 @@
+---
+/* LifeOS: a Telegram update through the webhook route and the in-memory worker (Figure 1 of the webhook post). */
+---
+<defs><marker id="ah-webhook" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="20" y="14" width="280" height="60" rx="3"/>
+<text class="dt" x="160" y="39">Telegram update</text>
+<text class="ds" x="160" y="58">POST with an update_id</text>
+<path class="dl" d="M160 74V98" marker-end="url(#ah-webhook)"/>
+<rect class="dn" x="20" y="100" width="280" height="60" rx="3"/>
+<text class="dt" x="160" y="125">Check and parse</text>
+<text class="ds" x="160" y="144">secret-token header, Update</text>
+<path class="dl" d="M160 160V184" marker-end="url(#ah-webhook)"/>
+<rect class="dn" x="20" y="186" width="280" height="60" rx="3"/>
+<text class="dt" x="160" y="211">Seen this ID?</text>
+<text class="ds" x="160" y="230">in flight, or recently done</text>
+<path class="dl" d="M160 246V270" marker-end="url(#ah-webhook)"/>
+<path class="dl" d="M300 216H358" marker-end="url(#ah-webhook)"/>
+<text class="ds" x="329" y="208">new</text>
+<rect class="dn dn-a" x="20" y="272" width="280" height="60" rx="3"/>
+<text class="dt" x="160" y="297">200 OK at once</text>
+<text class="ds" x="160" y="316">queued or skipped</text>
+<rect class="dn" x="360" y="186" width="280" height="60" rx="3"/>
+<text class="dt" x="500" y="211">In-memory queue</text>
+<text class="ds" x="500" y="230">asyncio.Queue</text>
+<path class="dl" d="M500 246V270" marker-end="url(#ah-webhook)"/>
+<rect class="dn" x="360" y="272" width="280" height="60" rx="3"/>
+<text class="dt" x="500" y="297">Run the handlers</text>
+<text class="ds" x="500" y="316">orchestrator and specialists</text>
+<path class="dl" d="M570 332V356" marker-end="url(#ah-webhook)"/>
+<path class="dl" d="M430 332V345H160V356" marker-end="url(#ah-webhook)"/>
+<rect class="dn" x="360" y="358" width="280" height="60" rx="3"/>
+<text class="dt" x="500" y="383">Success: mark it done</text>
+<text class="ds" x="500" y="402">the ID joins the recent set</text>
+<rect class="dn dn-r" x="20" y="358" width="280" height="60" rx="3"/>
+<text class="dt" x="160" y="383">Error: logged only</text>
+<text class="ds" x="160" y="402">Telegram already has its 200</text>

@@ -1,0 +1,123 @@
+---
+title: SMU Confess
+order: 1
+plate: PL. 02
+summary: An anonymous Telegram confession channel for SMU students. An LLM router screens posts for doxxing and can only ever add a post to human review.
+meta: 2025 to present, live
+lede: An anonymous Telegram confession channel for Singapore Management University students, where automated moderation lets about 94% of submissions through with no human review.
+description: An anonymous Telegram confession channel for Singapore Management University students, with automated moderation and an LLM router that can only add a post to human review.
+image:
+  src: ../../assets/plates/plate-confess.webp
+  alt: A porcelain masquerader in a tricorn hat and cape, printed in black and clay halftone.
+  caption: Masquerader (one of a pair), Meissen Manufactory, 1745. The Metropolitan Museum of Art, public domain.
+  kind: plate
+spec:
+  - label: Stack
+    value: Python, asyncio, FastAPI, pyTelegramBotAPI, a relational database
+  - label: Users
+    value: About 7,000 subscribers
+  - label: Status
+    value: Live since June 2025
+  - label: Role
+    value: Founder and sole engineer
+  - label: Links
+    links:
+      - text: Channel
+        href: https://t.me/smu_confess_channel
+actions:
+  - text: Open the channel
+    href: https://t.me/smu_confess_channel
+---
+import ConfessFlow from '../diagrams/ConfessFlow.astro';
+
+## Context
+
+<Block>
+SMU Confess is an anonymous Telegram channel for students at Singapore Management University. Students send a post to a bot, and the bot publishes it to the channel without a name. The channel has about 7,000 subscribers, receives 600 to 900 submissions a week and averages around 1,300 views per post.<Ref n="1" />
+
+<Note n="1" slot="notes">Subscribers and views are from Telegram channel statistics, October 2026. Weekly submissions are from the production analytics database, September 2026 weeks (604 to 890).</Note>
+</Block>
+
+<Block>
+Anonymity is what makes it hard. Posts are about real people on a small campus, so the real risk is doxxing and rumours about named students and staff. Every post has to be screened, and a human queue at several hundred posts a week means long delays and tired admins.<Ref n="2" /> The first version made this worse. It was a single-file polling script with flat-file storage, and it slowed down as the channel grew.
+
+<Note n="2" slot="notes">I run the channel on my own: product, engineering, deployment, moderation policy and analytics, on a self-hosted Linux server.</Note>
+</Block>
+
+## Architecture
+
+<Block>
+In October 2025 I rebuilt the bot as an asynchronous, layered system. Handlers call services, services call repositories, and a shared context injects the dependencies. Storage moved from flat files to a relational database behind the repository layer, and delivery moved from polling to webhooks behind FastAPI.<Ref n="3" /> Every feature since sits on that rebuild.
+
+<Note n="3" slot="notes">No before-and-after latency measurement exists for the rebuild, so the improvement is described, not quantified.</Note>
+</Block>
+
+## Moderation
+
+Submission handling is ordered so that nobody waits on a model. Rate limiting and fast local checks run first: validation, banned words and links, cooldowns and duplicates. The user receives an acknowledgement straight away and the post is saved as pending. Slower model-based moderation then runs and approves the post, sends it to admin review, or blocks it. If moderation errors, the post goes to review.
+
+<Figure
+  id="fig-confess"
+  n={1}
+  height={500}
+  mobile="0 0 640 450"
+  label="Flow of one submission: submission, rate limits and local checks, acknowledged and saved as pending, model moderation, then blocked, auto-approved or admin review. A moderation error leads to admin review. Four lettered notes sit in the margin."
+  caption="One submission through moderation, with the ordering of the fast and slow steps."
+  notes={[
+    { k: 'A', at: [470, 196], y: 196, text: 'The user is acknowledged before the slow step runs, so model latency never reaches them.' },
+    { k: 'B', at: [470, 262], y: 262, text: 'The LLM router can only add a post to human review. It never blocks or publishes.' },
+    { k: 'C', at: [620, 393], y: 393, text: 'A moderation error sends the post here, not into limbo.' },
+    { k: 'D', at: [320, 420], y: 470, text: 'About 94% of about 35,000 submissions were auto-approved with no human review, 2025-10-30 to 2026-11-30.' },
+  ]}
+>
+  <ConfessFlow />
+</Figure>
+
+<Block>
+The first risk scorer was weighted and lexical. Run in shadow for a month over 1,575 scored posts, it caught none of the 7 posts that admins rejected, because doxxing here looks like an ordinary complaint about a professor and carries no contact details.<Ref n="4" /> I demoted it to a prefilter and added an LLM judge. The judge reads a dossier of raw facts (the author's history, recent channel context, reply parents and extracted names) and returns a structured verdict. It can only add a post to human review. It never blocks or publishes, and it fails closed to review. I tuned the prompt against a replay harness that runs the router over historical posts with point-in-time context.<Ref n="5" />
+
+<Note n="4" slot="notes">The shadow review ran from 2026-06-10 to 2026-07-09.</Note>
+<Note n="5" slot="notes">The replay is offline. Live precision of the posts the router added to review has not been measured.</Note>
+</Block>
+
+<Table id="tbl-confess" caption="Table 1. Moderation checks against admin decisions">
+
+| Check | Result | Basis |
+| --- | --- | --- |
+| Heuristic scorer, admin-rejected posts caught | 0 of 7 | Shadow review of 1,575 scored posts |
+| LLM router, harm-class rejected posts sent to review | 4 of 6 | Replay over 334 prefiltered historical posts |
+| LLM router, admin-approved posts sent to review | 8 of 327 (2.4%) | Same replay, used as a false-positive proxy |
+| Posts the live router added to review | 40 | 2026-07-11 to 2026-09-30 |
+
+</Table>
+
+## What failed
+
+<Block>
+Anonymous chats did not start as a Mini App. My first design put them inside the bot chat using Telegram's private topics, with a bot-owned topic for prompts and one topic per conversation. I turned it on for every user on 15 July 2026. The back end held, but the users could not find their way around it: 29 of the 40 users who received a topic sent something in the wrong place, and only 12 ever used the topic correctly. I rolled it back completely the next day and moved conversations to a Mini App.<Ref n="6" /> I had tested that topics worked on a real device, but not whether students understood them. I would now put a new surface in front of students before building it. The full story is in [Rolling back private topics after one day](/writing/rolling-back-private-topics/).
+
+<Note n="6" slot="notes">Counts are from the frozen production snapshots of 15 July 2026, excluding one admin test account.</Note>
+</Block>
+
+## Chats and analytics
+
+<Block>
+In August 2026 I launched a Telegram Mini App for anonymous one-to-one chats. Messages are delivered first and screened by a model afterwards, with the speakers anonymised in the context it sees, and a confirmed violation redacts the message retroactively. In the first 14 days, 86.0% of accepted chats were two-sided, counting replies beyond the seeded intro message, and 15.9% of verified users (369) sent a chat message. Authors who opted into chats showed a 2.67× posting lift, measured with a placebo-controlled difference-in-differences (raw +244%, placebo +29%).<Ref n="7" />
+
+<Note n="7" slot="notes">I ran product decisions off recurring analytics cycles on production data, in-app surveys that asked why students did or did not chat, and a set rollout order for feature flags, and removed features the data did not support.</Note>
+</Block>
+
+## Results
+
+<Table id="tbl-confess-results" caption="Table 2. SMU Confess in numbers">
+
+| Measure | Value | Basis |
+| --- | --- | --- |
+| Confessions published | 24,999 | Analytics events, 2025-10-30 to 2026-09-30 |
+| Submissions auto-approved with no human review | About 94% of about 35,000 | Analytics events, 2025-10-30 to 2026-11-30 |
+| Verified users | 2,602 | Production snapshot, 2026-09-30 |
+| Weekly active users | About 700 (705 to 712) | Late September 2026 |
+| Mini App conversations and messages | 1,334 and 51,186 | 2026-08-21 to 2026-09-30 |
+| Automated tests | 1,615 test functions across 138 files | Count on 2026-10-01 |
+
+</Table>

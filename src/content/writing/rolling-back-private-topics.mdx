@@ -1,0 +1,97 @@
+---
+title: Rolling back private topics after one day
+date: 2026-12-02
+summary: A new chat interface for SMU Confess that most users could not find their way around, and why I removed it rather than fix it.
+description: Why I rolled back Telegram private topics on SMU Confess within a day of turning them on, and moved anonymous chats to a Mini App.
+---
+import ConfessTopics from '../diagrams/ConfessTopics.astro';
+
+SMU Confess is an anonymous Telegram channel for students at Singapore Management University. Students send posts to a bot, and the bot publishes them without a name. In mid-2026 I wanted to add anonymous one-to-one chats and group rooms, and I planned to build them on a Telegram feature that was new to most people: private topics inside a bot chat.
+
+On 15 July 2026 I turned that interface on for every user. By the next day I had stopped the bot and written the decision to roll it back completely. This post is about that decision.
+
+## The plan
+
+<Block>
+With private topics on, a chat with a bot can hold several threads, like a small forum. My plan gave every user a bot-owned topic called Confess Bot, where all the bot's prompts and replies would go, and would later add one topic per anonymous chat and per room. The whole interface sat behind a single feature flag, so that with the flag off the bot behaved exactly as before.<Ref n="1" />
+
+<Note n="1" slot="notes">I checked the behaviour on a real device first. With users unable to create topics themselves, a message typed in the All view reaches the bot with no topic attached, so the bot can tell where it was sent.</Note>
+</Block>
+
+The catch is that Telegram still shows an **All** view of the chat, with its own message box. Anything typed there arrives without a topic, and the bot cannot tell which conversation it belongs to. So the bot guarded it: a message or command in All was intercepted and the user was redirected to the topic.
+
+<Figure
+  id="fig-topics"
+  n={1}
+  height={440}
+  mobile="0 0 660 420"
+  label="Flow of a message typed in the All view: the private chat splits into the All view and the Confess Bot topic. A command typed in All meets the location guard, which leads to a hard redirect, a one-shot rescue or the /fixthread command. Four lettered notes sit in the margin."
+  caption="What a message typed in the All view met while private topics were on."
+  notes={[
+    { k: 'A', at: [620, 126], y: 126, text: 'Only 12 of 40 users ever messaged this topic correctly.' },
+    { k: 'B', at: [300, 226], y: 226, text: '76 wrong-location interactions led to 60 hard redirects.' },
+    { k: 'C', at: [620, 330], y: 330, text: '15 attempts by 7 users. 14 minted a new topic, and none repaired one.' },
+    { k: 'D', at: [320, 360], y: 410, text: '15 rescues succeeded. Rescue never covered commands or media.' },
+  ]}
+>
+  <ConfessTopics />
+</Figure>
+
+## What happened
+
+<Block>
+The back end was stable. The users were not. Most people had never used topics in a private bot chat, so they kept typing in the message box Telegram put in front of them, and the bot kept rejecting ordinary actions that had worked the day before. In the 21.2 hours I had data for, 29 of the 40 users who received a topic sent something in the wrong place.<Ref n="2" />
+
+<Note n="2" slot="notes">Counts are from the frozen production snapshots, 2026-07-15 02:47 to 23:59 SGT, excluding one admin test account.</Note>
+</Block>
+
+<Table id="tbl-topics" caption="Table 1. Private topics in production, 15 July 2026">
+
+| Signal | Result |
+| --- | --- |
+| Users who sent at least one interaction in the wrong location | 29 of 40 (72.5%) |
+| Users who ever messaged the Confess Bot topic correctly | 12 of 40 (30.0%) |
+| Confused users who never used the topic correctly | 18 of 29 (62.1%) |
+| `/confess` blocked in All, against direct uses that worked | 24 against 8 |
+| `/fixthread` attempts | 15, by 7 users |
+| Topics the repair command actually repaired | 0 |
+
+</Table>
+
+These were not edge cases. The commands people tried in All were `/confess`, `/poll`, `/cancel` and `/help`: the core of the bot.
+
+<Block>
+My own recovery command made it worse. `/fixthread` assumed that a confused user meant a broken topic, so it cleared the stored topic and created a new one. It never deleted the old ones, so each attempt left more topics in the user's chat list. One user ran it six times in 155 seconds.<Ref n="3" />
+
+<Note n="3" slot="notes">Of the 15 attempts, 14 created a new topic and one re-adopted the user's original topic.</Note>
+</Block>
+
+## The options
+
+I had three.
+
+**Teach it.** A tutorial image or a "we moved to topics" message would have cut first-use confusion. It would not have removed the cause: the All view stays visible with an open message box, so the interface invites an action that the bot then refuses.
+
+**Widen the guard.** The rescue only caught five guided text flows, once each, and never commands or media. I could have extended it. But a better redirect is still a redirect, and every case it missed would still end in a rejection.
+
+**Roll it back.** The next step of the plan made the choice clear. Chats and rooms would put messages from several topics into All, and replies typed there would still have no topic to route them by. The interface would only have become harder to follow.
+
+I rolled it back completely. The decision replaced the plan from the day before, which had been to let topics settle and then launch chats and rooms on them. Ordinary bot flows went back to the main chat, `/fixthread` was removed, and anonymous conversations moved to a Telegram Mini App, starting with an opt-in one-to-one beta.
+
+## What it cost
+
+<Block>
+Rolling back was not a single switch. The bot stayed stopped while I prepared backups and a list of topics to delete. Only topics the bot could prove it had created were deleted. State tied to a topic was discarded rather than moved, because a half-finished flow is safer to restart than to replay in a different place. The analytics events were kept as the record, and the recovery plan held back the apology to users until the restored bot passed a smoke test.<Ref n="4" />
+
+<Note n="4" slot="notes">The topic-based chat relay never reached production. I removed its code in October 2026.</Note>
+</Block>
+
+The bigger cost was the work behind it. The topic interface, and the chat relay built on it, were more than three weeks of building for a surface that no student had tried before it went to everyone.
+
+<Block>
+The Mini App launched in August 2026. Between 2026-08-21 and 2026-09-30 it carried 51,186 messages across 1,334 conversations, and 86.0% of accepted chats in its first 14 days were two-sided.<Ref n="5" />
+
+<Note n="5" slot="notes">Two-sided counts replies beyond the seeded intro message.</Note>
+</Block>
+
+The lesson I took is about order. I tested that topics worked on a real device, but not whether students understood them. I would now put a new surface in front of students before building it.

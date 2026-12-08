@@ -1,0 +1,63 @@
+---
+title: Why the moderation router can only add review
+date: 2026-12-02
+summary: A fail-closed LLM judge for an anonymous channel, and the decisions it is not allowed to make.
+description: Why the LLM judge that screens SMU Confess submissions may only send a post to human review, and never block or publish one.
+---
+
+SMU Confess is an anonymous Telegram channel for students at Singapore Management University. It has about 7,000 subscribers and receives 600 to 900 submissions a week. Every one of them has to be screened, because the posts are about real people on a small campus, and the harm that matters most is doxxing and rumours about named students and staff.
+
+This post is about one design decision in that screening: the LLM router I added in 2026 can only ever add a post to human review. It cannot block a post, and it cannot publish one. Here is why.
+
+## The scorer that caught nothing
+
+<Block>
+Before the router there was a weighted, lexical risk scorer. I ran it in shadow mode for a month, scoring 1,575 posts without acting on them, and then compared its scores with what admins actually did. Admins had rejected 7 of those posts. The scorer caught none of them.<Ref n="1" />
+
+<Note n="1" slot="notes">The shadow review ran from 2026-06-10 to 2026-07-09.</Note>
+</Block>
+
+The reason was the shape of the harm. Doxxing on this channel carries no phone numbers or addresses. It is a name and an accusation, and it reads exactly like the harmless posts that complain about a professor by name. It turns up in capitals and in lowercase, as guessing chains and as nicknames. There was no lexical feature that separated it from ordinary banter, so tuning the word lists further would not have helped.
+
+## A judge with context
+
+<Block>
+So I demoted the scorer to a prefilter and put an LLM judge behind it. The judge does not get a precomputed risk score. It gets a dossier of raw facts: the author's history, recent channel context, the posts being replied to and the names extracted from the text. It follows a narrow policy (send to review only serious harm to a person, or rumours about identifiable people; professors, venues and systems are always allowed) and returns a structured verdict.<Ref n="2" />
+
+<Note n="2" slot="notes">I tuned the prompt three times against a replay harness that runs the router over historical posts with point-in-time context, fixing false positives on professor posts and a misread of class-list "hacks".</Note>
+</Block>
+
+## Why it can only add review
+
+A model reading anonymous posts will be wrong in both directions. The question was what each kind of mistake should cost.
+
+If the router could block, a false positive would silently remove a legitimate post, and nobody would see it happen. If it could publish, a false negative would put a named accusation in front of the channel's readers before a person had looked at it. Both mistakes are the kind an anonymous channel cannot take back.
+
+If it can only add review, a false positive costs an admin one look at a post that was fine, and a false negative leaves the post where it would have been anyway, on the normal path through the other checks. The worst the router can do is make a human look.
+
+<Block>
+The same rule covers failure. If the model call errors, the router fails closed to review rather than letting the post through, and the pipeline around it does the same: a post whose moderation errors goes to admin review, not into limbo. The user is acknowledged before any of this runs, so model latency never reaches them.<Ref n="3" />
+
+<Note n="3" slot="notes">Submission handling runs the fast checks first (validation, banned words and links, cooldowns and duplicates), saves the post as pending, and only then runs the slower model-based moderation.</Note>
+</Block>
+
+## What it achieves, and what is not known
+
+<Table id="tbl-router" caption="Table 1. The router against admin decisions">
+
+| Check | Result | Basis |
+| --- | --- | --- |
+| Heuristic scorer, admin-rejected posts caught | 0 of 7 | Shadow review of 1,575 scored posts |
+| LLM router, harm-class rejected posts sent to review | 4 of 6 | Replay over 334 prefiltered historical posts |
+| LLM router, admin-approved posts sent to review | 8 of 327 (2.4%) | Same replay, used as a false-positive proxy |
+| Posts the live router added to review | 40 | 2026-07-11 to 2026-09-30 |
+
+</Table>
+
+<Block>
+In replay, the router sent 4 of 6 harmful posts to review while flagging 2.4% of the posts admins had approved. Live, it has added 40 posts to review. Across the whole pipeline, about 94% of about 35,000 submissions were auto-approved with no human review.<Ref n="4" />
+
+<Note n="4" slot="notes">Auto-approval is counted from analytics events, 2025-10-30 to 2026-11-30.</Note>
+</Block>
+
+Two things are not known yet. The replay is offline, and I have not measured the live precision of the 40 posts the router added: how many of them admins went on to reject. And one target post, a nickname-based one, is still a known miss. Because the router can only add review, that miss leaves the post exactly where it would have been without the router, and an admin's judgement is still the last word on anything it raises.

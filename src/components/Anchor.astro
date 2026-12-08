@@ -1,0 +1,6 @@
+---
+/* A sentence on the home page that a hero card can link to (#about-<id>); the host scrolls to it and highlights it. */
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<span class="anchor-target" id={`about-${id}`} tabindex="-1"><slot /></span>

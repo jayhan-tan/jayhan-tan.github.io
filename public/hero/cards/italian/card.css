@@ -1,0 +1,34 @@
+.hc-italian__card{position:relative;width:372px;height:240px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.18))}
+.hc-italian__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-italian__card svg{display:block}
+.hc-italian__stage{position:absolute;inset:0;perspective:1500px;perspective-origin:50% 40%}
+
+/* right-hand page, with the block of pages showing at its edges */
+.hc-italian__page{position:absolute;left:186px;top:10px;width:178px;height:216px;box-sizing:border-box;padding:20px 16px 0 20px;background:#FBF8EF;border-radius:0 9px 9px 0;box-shadow:inset 9px 0 8px -8px rgba(84,58,30,.28),2px 2px 0 #EEE7D6,4px 4px 0 #DDD4BE,0 0 0 5px #55775C}
+.hc-italian__bubbles{position:absolute;right:16px;bottom:14px}
+
+.hc-italian__cover{position:absolute;left:186px;top:8px;width:180px;height:220px;transform-style:preserve-3d;transform-origin:0 50%;transform:rotateY(0deg);transition:transform .18s ease-in}
+.hc-italian__card.is-open .hc-italian__cover{transform:rotateY(-180deg);transition:transform .56s cubic-bezier(.35,.6,.25,1)}
+.hc-italian__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hc-italian__face--back{transform:rotateY(180deg)}
+
+.hc-italian__title{position:absolute;left:32px;top:54px;width:130px;text-align:center}
+.hc-italian__title-main{display:block;font:italic 500 27px/32px "Newsreader",Georgia,serif;color:#141413}
+.hc-italian__title-sub{display:block;font:400 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#55524A}
+
+.hc-italian__phrases{position:absolute;left:24px;top:26px;width:136px}
+.hc-italian__phrase{margin:0 0 34px}
+.hc-italian__it{display:block;font:italic 500 23px/28px "Newsreader",Georgia,serif;color:#141413}
+.hc-italian__en{display:block;margin-top:2px;font:400 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#55524A}
+
+.hc-italian__text{opacity:0;transition:opacity .12s ease-in}
+.hc-italian__card.is-open .hc-italian__text{opacity:1;transition:opacity .14s ease-out .1s}
+.hc-italian__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-italian__name{margin:3px 0 5px;font:500 25px/30px "Newsreader",Georgia,serif;color:#141413}
+.hc-italian__sentence{margin:0;font:400 16px/22px "Newsreader",Georgia,serif;color:#141413}
+.hc-italian__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-italian__link{display:block;margin-top:8px;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28}
+
+.hc-italian__card.is-reduced,.hc-italian__card.is-reduced *{transition:none!important;animation:none!important}
+/* phone: the host scales the card to fit 300px; these sizes keep the small text at 12px or more once scaled */
+.hc-italian.is-phone .hc-italian__title-sub,.hc-italian.is-phone .hc-italian__en,.hc-italian.is-phone .hc-italian__kind,.hc-italian.is-phone .hc-italian__points,.hc-italian.is-phone .hc-italian__link{font-size:15.2px}

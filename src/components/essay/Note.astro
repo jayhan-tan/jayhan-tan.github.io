@@ -1,0 +1,6 @@
+---
+/* One margin note, numbered to match its <Ref>. */
+interface Props { n: string | number }
+const { n } = Astro.props;
+---
+<aside class="sn" id={`note-${n}`}><b>{n}</b><slot /></aside>

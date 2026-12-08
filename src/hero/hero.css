@@ -1,0 +1,76 @@
+/* Hero: text block left, a draggable strip of coloured icons on a dot grid right, portrait on the bottom rule. */
+:root{--sage-ink:#566B4E;--card:#FAF9F5}
+
+/* hero text block */
+.hello{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1.3rem,1.9vw,1.65rem);color:var(--muted);margin-bottom:.35rem}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(4.4rem,10vw,9rem);line-height:.9;letter-spacing:-.035em;font-variation-settings:"opsz" 72;margin-left:-.04em}
+.hero h1 span{display:block}
+.hero h1 .tan{color:var(--clay-ink)}
+.intro{font-size:clamp(1.3rem,1.9vw,1.6rem);line-height:1.4;max-width:30ch;margin-top:clamp(22px,2.6vw,36px);text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:clamp(28px,3.4vw,46px);padding-bottom:8px}
+@media (max-width:640px){.hero h1{font-size:clamp(4.2rem,22vw,6rem)}.btn{padding:0 22px}}
+main{position:relative;overflow-x:clip}
+
+/* overflow: clip, not hidden: focusing an icon outside the clip must not scroll the hero or field; the strip pans instead */
+.hero{position:relative;isolation:isolate;overflow:hidden;overflow:clip;border-bottom:1px solid var(--ink);background:var(--cream)}
+.hero-inner{position:relative;z-index:4;padding-block:clamp(22px,2.2vw,32px) clamp(26px,2.5vw,36px);pointer-events:none}
+.hero-inner a{pointer-events:auto}
+.hero-text{grid-column:1 / span 6}
+.hero .intro{max-width:36ch;margin-top:clamp(18px,2vw,26px)}
+.hero .actions{margin-top:clamp(22px,2.6vw,34px)}
+
+/* the field: right part of the hero, nav rule to bottom rule, out to the viewport edge */
+.field{position:absolute;top:0;bottom:0;right:0;left:calc(max(0px,(100% - 1440px) / 2) + min(100%,1440px) * .33);overflow:hidden;overflow:clip;z-index:2;
+  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.field.dragging,.field.dragging .mark{cursor:grabbing}
+.dots{position:absolute;top:0;bottom:0;left:-100px;width:calc(100% + 200px);z-index:1;background-color:#F7F4EA;will-change:transform;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cdefs%3E%3Cpattern id='d' width='20' height='20' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='10' cy='10' r='1.15' fill='%23141413' fill-opacity='.24'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23d)'/%3E%3Cpath d='M4.5 10h11M10 4.5v11' stroke='%23BE5B40' stroke-opacity='.6' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:100px 100px;background-position:10px 10px}
+.veil{position:absolute;left:0;top:0;z-index:3;pointer-events:none;overflow:visible}
+html:not(.js) .field::after{content:"";position:absolute;inset:0;z-index:3;background:linear-gradient(90deg,var(--cream) 0,var(--cream) 22%,rgba(250,249,245,0) 42%)}
+
+.portrait{position:absolute;z-index:6;bottom:0;left:61%;width:clamp(300px,27.8vw,400px);height:auto;transform:translateX(-50%);pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+/* the sea */
+.sea{position:absolute;inset:0;z-index:5;list-style:none;padding:0;margin:0;pointer-events:none}
+.item{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;pointer-events:auto;will-change:transform;left:var(--sx);top:var(--sy);--s:40px}
+.item[data-tier="mid"]{--s:34px}
+html:not(.js) .item[data-nojs-off]{display:none}
+html.js .item{left:0;top:0}
+html.js .item:not(.placed){visibility:hidden}
+.item.off{pointer-events:none}
+.mark{position:relative;display:grid;place-items:center;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.mark::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--s) + 16px);height:calc(var(--s) + 16px);transform:translate(-50%,-50%);border:1px solid var(--clay);border-radius:50%;opacity:0;transition:opacity .12s ease-out}
+.mark:focus-visible{outline:none}
+.mark:focus-visible::after{border-color:var(--clay-ink);border-width:2px;opacity:1}
+.item.on .mark::after{opacity:1;border-width:1.5px}
+/* while a card is open its icon is the source; the others recede */
+.mark .ic{transition:opacity .18s ease-out}
+.sea.has-open .item:not(.on) .ic{opacity:.36}
+.ic{display:block;width:var(--s);height:var(--s);pointer-events:none}
+.ic svg,.ic img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+
+/* hint under the field */
+.hint-row{display:flex;justify-content:flex-end;padding-top:10px}
+.hint{font-size:.75rem;text-align:right}
+html:not(.js) .hint-row{display:none}
+.hint .h-touch{display:none}
+@media (hover:none){.hint .h-touch{display:inline}.hint .h-point{display:none}}
+
+/* anchor targets in About, highlighted when a card's link leads to them */
+.anchor-target{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:1px 2px;margin:0 -2px}
+.anchor-target:focus{outline:none}
+.anchor-target.hl{animation:anchor-hl 2.5s ease-out forwards}
+.anchor-target.hl-static{background-color:rgba(190,91,64,.2)}
+@keyframes anchor-hl{0%,12%{background-color:rgba(190,91,64,.2)}100%{background-color:rgba(190,91,64,0)}}
+
+@media (max-width:900px){
+  .hero{display:flex;flex-direction:column}
+  .hero-inner{padding-block:28px 32px}
+  .hero-text{grid-column:1 / -1}
+  .field{position:relative;left:auto;right:auto;top:auto;bottom:auto;height:360px;border-top:1px solid var(--hair)}
+  .portrait{left:60%;width:min(240px,62vw)}
+  .item{--s:38px}
+  .item[data-tier="mid"]{--s:32px}
+}
+@media (prefers-reduced-motion:reduce){.mark::after,.mark .ic{transition:none}.anchor-target.hl{animation:none}}

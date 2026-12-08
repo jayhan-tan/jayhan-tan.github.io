@@ -1,0 +1,74 @@
+---
+title: The model whitelist that reported success and did nothing
+date: 2026-12-02
+summary: A gateway that accepted every whitelist write and kept none of them, and why each write is now read back.
+description: How the API key bot's model whitelist went unenforced from June to August 2026 behind successful responses, and the read-back check and empty-list guard that fixed it.
+---
+import WhitelistSync from '../diagrams/WhitelistSync.astro';
+
+The API key bot gives every AI Lodge participant an LLM API key from a Telegram chat. Some lodges use a cheaper OpenAI-compatible gateway built on the open-source new-api project, and on that gateway each key is meant to call only the models we allow. This post is about the stretch from June to August 2026 in which no key was restricted at all, while every write that should have restricted one reported success.
+
+## How the whitelist works
+
+<Block>
+The allowed models live in a Notion database, so the list stays readable and editable without touching the bot. New gateway keys are created carrying the list, and an admin command, `/syncmodels`, reads the database again and pushes the list to every existing key. I added that command on 9 June 2026.<Ref n="1" />
+
+<Note n="1" slot="notes">The bot also runs keys on OpenRouter. The whitelist sync covers the gateway's keys only.</Note>
+</Block>
+
+The command did what it was written to do. It sent each key's update, every update came back as a success, and the bot reported the keys as updated.
+
+## What was actually happening
+
+The gateway's software has two ways of naming a key's allowed models. The upstream project uses a pair of fields, `model_limits` and `model_limits_enabled`. This particular build enforces a different field, `models`, a comma-separated list. I was writing the upstream pair. The gateway accepted the fields, discarded them and returned success. Read back, they came out empty and false.
+
+So from 9 June to 22 August 2026, every sync ended in a report that keys had been updated, and no gateway key was ever actually restricted. Each key still had its own credit limit, so spend stayed capped. What the whitelist was meant to control, which models a key could call, was not enforced at all.
+
+## What the bug was really about
+
+The smallest fix was to write `models` instead. That would have fixed this bug and left the next one just as hard to see. The real problem was that against this gateway, a write that changed nothing looked exactly like a write that worked. A success response told me the request had been received, not that anything had changed.
+
+The fix on 22 August came down to three decisions.
+
+**Which field to write.** I write `models`, and I keep sending the legacy pair alongside it. This build ignores the pair, but a stock new-api gateway reads it, so keeping it costs nothing and keeps the client correct on either.
+
+**How to know a write landed.** After each update, the client reads the key back from the gateway and compares its `models` list with the list it meant to write, as sets, so order and spacing do not matter. If they differ, the update raises an error, and the sync counts that key as failed instead of updated. The admin sees the failure in the sync's result.
+
+**What an empty list means.** On this gateway, an empty whitelist means unrestricted. If the Notion database were ever empty or misconfigured, a sync would have lifted the restrictions from every key at once, and reported that as a success too. So `/syncmodels` now refuses to run on an empty list and says why, and nothing is written.
+
+<Figure
+  id="fig-whitelist"
+  n={1}
+  height={540}
+  mobile="110 0 535 530"
+  label="Flow of a model whitelist sync: read the allowed models from Notion, stop if the list is empty, write the list to each key, read the key back from the gateway, and count the key as restricted only if the list read back matches; otherwise count it as failed. Four lettered notes sit in the margin."
+  caption="How a sync writes the whitelist to each key and checks that it landed."
+  notes={[
+    { k: 'A', at: [630, 114], y: 114, text: 'An empty whitelist means unrestricted, so an empty Notion list would have lifted every restriction.' },
+    { k: 'B', at: [420, 202], y: 202, text: 'The first version wrote only the legacy pair, which this gateway accepts and discards.' },
+    { k: 'C', at: [420, 290], y: 290, text: 'A write that changed nothing also returns success. Only the read-back tells them apart.' },
+    { k: 'D', at: [630, 378], y: 378, text: 'A key whose list did not land is reported as failed, not as updated.' },
+  ]}
+>
+  <WhitelistSync />
+</Figure>
+
+## Checking it live
+
+<Block>
+I tested the fix against the live gateway rather than trusting the new code path. With a key restricted, a call to an allowed model returned 200 and a call to a disallowed model returned 403. Clearing the list restored unrestricted access, which is the behaviour the empty-list guard exists to prevent by accident.<Ref n="2" />
+
+<Note n="2" slot="notes">The rule now sits in the project's agent instructions too: the restriction field is `models`, and every whitelist write is read back.</Note>
+</Block>
+
+## What it cost
+
+The read-back is one extra request per key on every sync. Each update was already a read followed by a write, because the gateway replaces a key's whole record on update, so a sync now makes three requests per key instead of two. A sync is an admin command, not something on a member's path, so members never wait on the extra request.
+
+The bigger cost was the time before the fix: from 9 June to 22 August, the whitelist was a setting in Notion and nothing more.
+
+<Block>
+The lesson I took is narrow and practical. With a third-party API, a success response confirms that a request arrived. When a write matters, read it back. A later live probe of the same gateway found the legacy fields are still discarded, and found a second parameter that it silently ignores, so the check is still earning its place.<Ref n="3" />
+
+<Note n="3" slot="notes">That probe was for a change to how the bot authenticates with the gateway. It confirmed the read-back check against the current API.</Note>
+</Block>

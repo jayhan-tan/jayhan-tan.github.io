@@ -1,0 +1,76 @@
+---
+title: Automated Telegram Storefront
+order: 6
+plate: PL. 07
+summary: A self-service storefront inside Telegram that took payments and delivered orders with no one involved. I built and ran it as a self-taught programmer, and it made real revenue.
+meta: 2025, retired
+lede: A self-service storefront inside Telegram that sold, took payment and delivered each order with no one involved. I built and ran it as a self-taught programmer, and it made real revenue.
+description: An automated Telegram storefront with Stripe payments and automatic delivery, built and run by Jay Han Tan.
+image:
+  src: ../../assets/plates/plate-hands.webp
+  alt: Pencil study of two hands holding pens, printed in black and clay halftone.
+  caption: Study of Hands, Charles Joseph Natoire, about 1761. The Metropolitan Museum of Art, public domain.
+  kind: plate
+spec:
+  - label: Stack
+    value: Python, pyTelegramBotAPI, Stripe Payment Links and webhooks, make.com
+  - label: Built
+    value: "2025"
+  - label: Status
+    value: Retired
+  - label: Role
+    value: Founder and sole developer
+  - label: Hosting
+    value: DigitalOcean Droplet
+---
+import StorefrontFlow from '../diagrams/StorefrontFlow.astro';
+
+## Context
+
+<Block>
+Before this bot, every sale was manual: a conversation in direct messages, a payment check and a delivery sent by hand. That capped how much could be sold at a busy moment, and it needed me there for every order. I built a self-service Telegram bot so customers could buy, pay and receive their order with no one involved. After that the business ran in the background, and my only ongoing job was opening a new sale.<Ref n="1" />
+
+<Note n="1" slot="notes">I coded it myself before I was using AI coding tools: 113 of 113 commits, about 1,270 lines of Python.</Note>
+</Block>
+
+This is where I first learned the Telegram Bot API in depth, and it became the foundation for the Telegram bots I built afterwards, such as API key bot and SMU Confess.
+
+## One purchase
+
+A customer picks a product from an inline menu in the bot and pays through Stripe Checkout. Each Stripe Payment Link carries an obfuscated `client_reference_id` that tags the buyer and the product, so every payment identifies its order. A Stripe webhook confirms the payment, and the bot then delivers the order and logs the sale. There is no manual step.
+
+<Figure
+  id="fig-store"
+  n={1}
+  height={360}
+  mobile="160 4 472 340"
+  label="One purchase: the customer picks a product from an inline menu, pays through Stripe Checkout with the buyer and product tagged on the payment link, the payment is confirmed by a Stripe webhook relayed through make.com, and the bot delivers the order and logs the sale."
+  caption="One purchase, from the menu to delivery, with no manual step."
+  notes={[
+    { k: 'A', at: [470, 130], y: 130, text: 'An admin health check confirms the payment pipeline is live before a launch.' },
+    { k: 'B', at: [470, 216], y: 216, text: 'make.com relayed the webhook into a Telegram channel. I would now receive it directly in a small backend.' },
+    { k: 'C', at: [470, 302], y: 302, text: 'Every action is logged to a private Telegram channel.' },
+  ]}
+>
+  <StorefrontFlow />
+</Figure>
+
+The webhook did not reach the bot directly: make.com relayed it into a Telegram channel. An admin `/ping_webhook` command checks that this payment pipeline is live, and I ran it before each launch.
+
+## Running it
+
+<Block>
+The admin console lives inside Telegram, behind admin-only commands. It adds, edits, pauses and deletes a sale, exports the database and flushes the batched logs, so a new launch took a few messages. The data sat in a JSON file on the server.<Ref n="2" />
+
+<Note n="2" slot="notes">The bot ran around the clock on a DigitalOcean Droplet.</Note>
+</Block>
+
+Per-user rate-limiting middleware covers both messages and button taps, and broadcasts go through Telegram's anti-flood handling. Every action the bot takes is logged to a private Telegram log channel.
+
+## What I would change
+
+<Block>
+Two choices would not survive a rebuild. The Stripe webhook reached the bot through make.com and a Telegram channel; I would receive it directly in a small backend. The data lived in a JSON file; I would use SQLite.<Ref n="3" />
+
+<Note n="3" slot="notes">The storefront made real revenue, and it is now retired.</Note>
+</Block>

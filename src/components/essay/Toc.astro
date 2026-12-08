@@ -1,0 +1,16 @@
+---
+/* Contents with dotted leaders, from the page's second-level headings. */
+interface Props { headings: { depth: number; slug: string; text: string }[]; title: string }
+const { headings, title } = Astro.props;
+const items = headings.filter((h) => h.depth === 2);
+---
+{items.length > 1 && (
+  <nav class="toc" aria-labelledby="toc-h">
+    <h2 id="toc-h">{title}</h2>
+    <ol>
+      {items.map((h, i) => (
+        <li><a href={`#${h.slug}`}><span class="t">{h.text}</span><span class="toc-dots" aria-hidden="true"></span><span class="n">{String(i + 1).padStart(2, '0')}</span></a></li>
+      ))}
+    </ol>
+  </nav>
+)}

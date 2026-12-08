@@ -1,0 +1,30 @@
+---
+/* SMU BIA CMS: how one MCP request is checked, from token to database (Figure 1 of the access tokens post). */
+---
+<defs><marker id="ah-biatok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="40" y="14" width="300" height="60" rx="3"/>
+<text class="dt" x="190" y="39">Request with a bearer token</text>
+<text class="ds" x="190" y="58">tools/list or tools/call</text>
+<path class="dl" d="M190 74V98" marker-end="url(#ah-biatok)"/>
+<rect class="dn" x="40" y="100" width="300" height="60" rx="3"/>
+<text class="dt" x="190" y="125">Look up the token's hash</text>
+<text class="ds" x="190" y="144">SHA-256; never stored in clear</text>
+<path class="dl" d="M190 160V184" marker-end="url(#ah-biatok)"/>
+<rect class="dn" x="40" y="186" width="300" height="60" rx="3"/>
+<text class="dt" x="190" y="211">Read the owner's access</text>
+<text class="ds" x="190" y="230">role, lodges, access end date</text>
+<path class="dl" d="M190 246V270" marker-end="url(#ah-biatok)"/>
+<rect class="dn dn-b" x="40" y="272" width="300" height="60" rx="3"/>
+<text class="dt" x="190" y="297">List the role's tools</text>
+<text class="ds" x="190" y="316">8 of 42 for a lodge head</text>
+<path class="dl" d="M190 332V356" marker-end="url(#ah-biatok)"/>
+<rect class="dn dn-a" x="40" y="358" width="300" height="60" rx="3"/>
+<text class="dt" x="190" y="383">Service layer checks the call</text>
+<text class="ds" x="190" y="402">same rules as the admin UI</text>
+<path class="dl" d="M190 418V442" marker-end="url(#ah-biatok)"/>
+<rect class="dn" x="40" y="444" width="300" height="54" rx="3"/>
+<text class="dt" x="190" y="476">Postgres, as that person</text>
+<path class="dl" d="M340 130H420V160" marker-end="url(#ah-biatok)"/>
+<path class="dl" d="M340 216H420V190" />
+<rect class="dn dn-r" x="400" y="162" width="200" height="26" rx="3"/>
+<text class="ds" x="500" y="180">401 Unauthorized</text>

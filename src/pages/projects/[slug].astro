@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Spec from '../../components/essay/Spec.astro';
+import Toc from '../../components/essay/Toc.astro';
+import { essayComponents } from '../../components/essay/components';
+import site from '../../data/site.json';
+import '../../styles/essay.css';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+---
+<Base title={`${d.title} | ${site.name}`} description={d.description} current="Projects" skipTo="#essay">
+<main class="wrap" id="main">
+  <a class="back" href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{site.project.back}</a>
+
+  <div class="proj-head g12">
+    <div class="ph-text">
+      <h1 class="title">{d.title}</h1>
+      <p class="lede">{d.lede}</p>
+    </div>
+    <figure class="tplate">
+      <div class={`plate${d.image.kind === 'plate' ? ' is-plate' : ''}`}>
+        <Image src={d.image.src} alt={d.image.alt} widths={[600, 1000]} sizes="(max-width: 1180px) 100vw, 520px" loading="eager" />
+      </div>
+      <figcaption class="mono cap"><b>{d.plate}</b><span>{d.image.caption}</span></figcaption>
+    </figure>
+  </div>
+
+  <Spec items={d.spec} label={site.project.factsLabel} />
+
+  <article class="essay g12" id="essay">
+    <Toc headings={headings} title={site.project.contents} />
+    <Content components={essayComponents} />
+  </article>
+
+  <div class="end-actions">
+    {d.actions.map((a, i) => (
+      <a class={`btn ${i === 0 ? 'btn-primary' : 'btn-secondary'}`} href={a.href}>{a.text} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    ))}
+    <a class={`btn ${d.actions.length ? 'btn-secondary' : 'btn-primary'}`} href="/#projects">{site.project.backToProjects}</a>
+  </div>
+</main>
+</Base>

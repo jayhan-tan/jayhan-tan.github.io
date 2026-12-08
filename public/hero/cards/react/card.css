@@ -1,0 +1,35 @@
+.hc-react__card{position:relative;width:300px;height:302px;box-sizing:border-box;padding:22px 12px 12px;border-radius:12px;background:#FBF8EF;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.2))}
+.hc-react__card.is-open{opacity:1;transition:opacity .1s ease-out}
+
+.hc-react__atom{position:absolute;right:22px;top:8px;z-index:1;width:28px;height:28px;padding:0 5px;background:#FBF8EF}
+.hc-react__atom svg{display:block}
+
+/* every component is a dashed box with its tag on the border */
+.hc-react__box{position:relative;border:1.500px dashed #5AA9C4;border-radius:8px;transition:transform .1s}
+.hc-react__tag{position:absolute;left:9px;top:-9px;padding:0 5px;background:#FBF8EF;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#0B6480;white-space:nowrap}
+.hc-react__box--card{height:100%;box-sizing:border-box;padding:17px 10px 0}
+.hc-react__box--title{padding:9px 10px 6px}
+.hc-react__box--fact{margin-top:15px;padding:10px 10px 8px}
+.hc-react__box--projects{margin-top:15px;padding:12px 8px 8px}
+
+/* mounting, outside-in */
+.hc-react__box--card{transform:scale(.97)}
+.hc-react__box--card .hc-react__box{transform:scale(.95)}
+.hc-react__card.is-open .hc-react__box{transform:none;transition:transform .2s cubic-bezier(.2,.8,.3,1);animation:hc-react-render .42s ease-out both}
+.hc-react__card.is-open .hc-react__box--title{transition-delay:.07s;animation-delay:.07s}
+.hc-react__card.is-open .hc-react__box--fact{transition-delay:.14s;animation-delay:.14s}
+.hc-react__card.is-open .hc-react__box--projects{transition-delay:.21s;animation:hc-react-render .42s ease-out .21s both,hc-react-again 4.200s ease-out .78s infinite}
+@keyframes hc-react-render{0%{background-color:rgba(97,218,251,0);border-color:#5AA9C4}14%{background-color:rgba(97,218,251,.45);border-color:#149ECA}100%{background-color:rgba(97,218,251,0);border-color:#5AA9C4}}
+@keyframes hc-react-again{0%{background-color:rgba(97,218,251,.34);border-color:#149ECA}11%,100%{background-color:rgba(97,218,251,0);border-color:#5AA9C4}}
+
+.hc-react__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-react__name{margin:0;font:500 23px/27px "Newsreader",Georgia,serif;color:#141413}
+.hc-react__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+.hc-react__points{margin:0;padding:0;list-style:none}
+.hc-react__points li{padding:4px 8px;border:1px solid #9CCBDB;border-radius:5px;background:#FFFEFA;font:500 13px/20px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-react__points li+li{margin-top:5px}
+.hc-react__link{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding:0 2px;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28;text-decoration:none}
+.hc-react__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-react__link:focus-visible{outline:2px solid #8A3C28;outline-offset:2px}
+
+.hc-react__card.is-reduced,.hc-react__card.is-reduced *{transition:none!important;animation:none!important}

@@ -1,0 +1,103 @@
+---
+title: API key bot
+order: 3
+plate: PL. 04
+summary: A Telegram bot that provisions LLM API keys for AI Lodge. Lodge heads manage their own members, and each member receives a key on joining.
+meta: 2026 to present, in use
+lede: A Telegram bot that provisions LLM API keys for AI Lodge, so lodge heads run their own cohorts and every member gets a working key the moment they join.
+description: A self-serve Telegram bot that provisions LLM API keys for AI Lodge participants, with Notion as its system of record.
+image:
+  src: ../../assets/plates/plate-key.webp
+  alt: An iron door key with an oval bow, printed in black and clay halftone.
+  caption: Key, sixteenth to seventeenth century. The Metropolitan Museum of Art, public domain.
+  kind: plate
+spec:
+  - label: Stack
+    value: Python, asyncio, pyTelegramBotAPI, FastAPI, Notion API, SQLite
+  - label: Users
+    value: About 180 participants onboarded
+  - label: Status
+    value: In use since May 2026
+  - label: Role
+    value: Sole developer
+  - label: Hosting
+    value: Raspberry Pi, nginx, Tailscale
+---
+import KeyRotation from '../diagrams/KeyRotation.astro';
+
+## Context
+
+<Block>
+AI Lodge is the applied AI workshop programme run inside the SMU Business Intelligence & Analytics Club, and getting its participants LLM API keys is part of my job as the club's Director, Infrastructure. Before the bot, I created every key by hand in the provider dashboard and sent it by direct message. I was the bottleneck for every new key, reset and removal, lodge heads had to route every member change through me, and participants could not check their own usage or remaining credit. It also did not scale to a 50-person demo workshop where everyone needs a working key in the first few minutes.<Ref n="1" />
+
+<Note n="1" slot="notes">I spotted the problem, designed the solution, built it and run it in production. I started it in May 2026.</Note>
+</Block>
+
+The task I set myself was to take me out of the loop without losing control of spend or access.
+
+## A self-serve model
+
+The bot has three roles. As admin I mint one-time links that let a lodge head create a lodge. Lodge heads manage their members from an inline Telegram dashboard: rename, capacity, invite-link rotation, key reset, removal, and promoting or demoting co-heads. Members join through a deep link, receive their key at once, check their live usage and rotate their own key. Nobody needs a new app or account; it all happens inside Telegram.
+
+Every button press is checked on the server against the lodge's records, so a button replayed from an old message cannot give anyone more rights than they hold now.
+
+<Block>
+I chose Notion over a conventional database as the source of truth, so the data stays human-readable and survives the club's yearly handovers. The repository layer on Notion's API has retry and backoff, write pacing for its limit of about 3 requests a second, and bulk read models so dashboards do not make one call per row. A provider abstraction lets a lodge run OpenRouter, a cheaper OpenAI-compatible gateway, or both, with one key per provider per member.<Ref n="2" />
+
+<Note n="2" slot="notes">As admin I can switch a provider on or off for a live lodge, and the bot provisions or revokes keys for every active member.</Note>
+</Block>
+
+## Keys that are never lost
+
+A rotation creates the new key, writes it to Notion, and only then disables the old one. Lodge creation and member joins roll back partly minted keys, and a removed member's key is disabled rather than deleted, so usage can still be attributed.
+
+<Figure
+  id="fig-key"
+  n={1}
+  height={360}
+  mobile="0 0 620 360"
+  label="Key rotation: the member rotates their key, the bot creates the new key at the provider, writes it to Notion, and then disables the old key. If the Notion write fails, the new key is deleted instead."
+  caption="The order of a key rotation, so the record never points at a dead key."
+  notes={[
+    { k: 'A', at: [420, 114], y: 114, text: 'The new key exists before anything else changes.' },
+    { k: 'B', at: [630, 202], y: 202, text: 'If the Notion write fails, the new key is deleted and the old one keeps working.' },
+    { k: 'C', at: [420, 315], y: 315, text: 'Disabled, not deleted, so past usage stays attributable.' },
+  ]}
+>
+  <KeyRotation />
+</Figure>
+
+A rotation once had a quieter flaw. The new key was minted at the old key's full limit with no usage on it, so resetting a key refilled a member's budget. A credit limit is now a lifetime budget per member per provider: usage counts every key the member has held, and a rotation carries over only the balance that was left.
+
+## Join bursts
+
+<Block>
+At a demo workshop, about 50 people tap the same invite link at once. Each join writes a Notion row and mints a key on each provider, and double taps can oversubscribe a lodge or leave orphaned keys. I serialised joins per lodge with an async lock and debounced the buttons that change anything.<Ref n="3" />
+
+<Note n="3" slot="notes">A stress harness that drives the real Notion repository, provider clients and locks handled a simulated surge without issues.</Note>
+</Block>
+
+My first design pre-minted a key for every seat when a lodge was created. That slowed lodge creation for no benefit and committed credit to seats nobody had taken. I moved to minting keys on join, and a one-off migration revoked the spare keys the old design had left behind. For a surge I know is coming, a prefill command mints unassigned slots ahead of time, and joiners claim them, so the rush waits only on Notion round trips instead of the providers' key creation. If I started again, lazy provisioning would be the default from day one.
+
+## A write that did nothing
+
+<Block>
+The allowed models for the gateway live in Notion, and one admin command pushes the list to every key. For weeks the gateway returned success on every whitelist write and kept none of them, so no key was actually restricted. I fixed the field, made the client read every write back, and blocked syncing an empty list, which would have silently lifted every restriction. Checked live, an allowed model returned 200 and a disallowed one 403. [The full story is in its own post](/writing/model-whitelist-that-did-nothing/).<Ref n="4" />
+
+<Note n="4" slot="notes">The lesson I keep: a success response from a third-party API confirms that a request arrived, not that anything changed.</Note>
+</Block>
+
+## Results
+
+<Table id="tbl-keybot" caption="Table 1. Participants onboarded through the bot">
+
+| Group | Participants |
+| --- | --- |
+| Lodges | 6, about 10 each |
+| Demo workshops | 2 of 50 |
+| Lodge-captain training session | about 20 |
+| Total | about 180 |
+
+</Table>
+
+Lodge heads run their own cohorts without routing requests through me, and the bot runs on my Raspberry Pi at home behind nginx and Tailscale. There is no automated test suite. Manual testing and the stress harness have held up at this size, but a small suite would catch regressions earlier.

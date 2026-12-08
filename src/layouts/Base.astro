@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import site from '../data/site.json';
+import serifUrl from '../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: string;
+  skipTo?: string;
+}
+
+const { title = site.title, description = site.description, current, skipTo = '#main' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const isHome = Astro.url.pathname === '/';
+/* On the home page the nav links stay as in-page anchors; elsewhere they lead back to the home page. */
+const href = (h: string) => (isHome ? h.replace(/^\//, '') : h);
+---
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<link rel="sitemap" href="/sitemap-index.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta name="theme-color" content="#FAF9F5">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin>
+<script is:inline>document.documentElement.classList.add("js")</script>
+<slot name="head" />
+</head>
+<body>
+<a class="skip" href={skipTo}>{site.skipLink}</a>
+
+<header class="site-head" id="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href={isHome ? '#top' : '/'}>{site.name}</a>
+      <ul>
+        {site.nav.map((n) => (
+          <li><a class="l" href={href(n.href)} aria-current={current === n.label ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+        <li><a class="pill" href={href(site.navContact.href)}>{site.navContact.label}</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<slot />
+
+<footer class="foot-band">
+<div class="wrap"><div class="foot">
+  <div class="row">
+    <p><b>{site.name}</b>, {site.footer.place}</p>
+    <nav aria-label="Footer"><ul>
+      {site.nav.map((n) => <li><a href={href(n.href)}>{n.label}</a></li>)}
+      <li><a href={href(site.navContact.href)}>{site.navContact.label}</a></li>
+    </ul></nav>
+    <p><a class="top" href="#top">{site.footer.backToTop}</a></p>
+  </div>
+  <p class="colophon mono">{site.footer.credits}</p>
+</div></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,42 @@
+.hc-smu-bia__card{position:relative;width:300px;height:330px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.22)) drop-shadow(0 1px 2px rgba(84,58,30,.22))}
+.hc-smu-bia__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-smu-bia__cabinet{display:block;position:absolute;left:0;top:0}
+
+.hc-smu-bia__rack{position:absolute;left:13px;top:13px;width:274px;height:292px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.hc-smu-bia__bay{position:relative;flex:1;display:flex}
+.hc-smu-bia__points{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;flex:1}
+
+/* a unit: faceplate with a screw in each rack ear */
+.hc-smu-bia__unit{position:relative;box-sizing:border-box;border-radius:3px;background:#F4EFE3;padding:9px 16px 10px 22px;opacity:0;transform:translateX(-34px);transition:opacity .12s ease-in,transform .14s ease-in}
+.hc-smu-bia__unit::before,.hc-smu-bia__unit::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.500px;border-radius:50%;background:#B9AE93;box-shadow:inset 0 -1px 0 #8E8A80}
+.hc-smu-bia__unit::before{left:6px}
+.hc-smu-bia__unit::after{right:5px}
+.hc-smu-bia__card.is-open .hc-smu-bia__unit{opacity:1;transform:none;transition:opacity .08s ease-out calc(var(--i)*45ms),transform .2s cubic-bezier(.2,.9,.3,1) calc(var(--i)*45ms)}
+
+.hc-smu-bia__unit--head{background:#FBF8EF}
+.hc-smu-bia__plate{position:absolute;right:16px;top:9px;display:block;padding:5px 8px;border-radius:4px;background:#1F2540}
+.hc-smu-bia__logo{display:block;width:76px;height:24px}
+.hc-smu-bia__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#55524A}
+.hc-smu-bia__name{margin:3px 0 4px;font:500 24px/28px "Newsreader",Georgia,serif;color:#141413}
+.hc-smu-bia__sentence{margin:0;font:400 15px/20px "Newsreader",Georgia,serif;color:#141413}
+
+.hc-smu-bia__unit--point{flex:1;display:flex;align-items:center;padding:6px 32px 6px 22px}
+.hc-smu-bia__unit--point::before,.hc-smu-bia__unit--point::after{content:none}
+.hc-smu-bia__lamp{position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#B9AE93;transition:background-color .1s}
+.hc-smu-bia__card.is-open .hc-smu-bia__lamp{background:#3F9E4D;transition:background-color .06s linear calc(var(--i)*80ms + 340ms)}
+.hc-smu-bia__card.is-open .hc-smu-bia__unit--point:first-child .hc-smu-bia__lamp{animation:hc-smu-bia-busy 2.800s steps(1,end) 1.200s infinite}
+@keyframes hc-smu-bia-busy{0%{background:#3F9E4D}6%{background:#B9D8A8}11%{background:#3F9E4D}48%{background:#B9D8A8}52%{background:#3F9E4D}58%{background:#B9D8A8}64%{background:#3F9E4D}}
+.hc-smu-bia__point{font:400 12px/17px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+
+.hc-smu-bia__cable{display:block;position:absolute;right:-6px;top:50%;margin-top:-40px;pointer-events:none}
+.hc-smu-bia__wire{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .1s}
+.hc-smu-bia__card.is-open .hc-smu-bia__wire{stroke-dashoffset:0;transition:stroke-dashoffset .24s ease-in-out .58s}
+.hc-smu-bia__plug{opacity:0;transition:opacity .1s}
+.hc-smu-bia__card.is-open .hc-smu-bia__plug{opacity:1;transition:opacity .06s linear .8s}
+
+.hc-smu-bia__unit--link{padding:0 16px 0 22px;background:#EADFC8}
+.hc-smu-bia__link{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#7A3421;text-decoration:none}
+.hc-smu-bia__link:hover{text-decoration:underline;text-underline-offset:.2em}
+.hc-smu-bia__link:focus-visible{outline:2px solid #9A4630;outline-offset:-2px}
+
+.hc-smu-bia__card.is-reduced,.hc-smu-bia__card.is-reduced *{transition:none!important;animation:none!important}

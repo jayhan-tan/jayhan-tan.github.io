@@ -1,0 +1,26 @@
+.hc-coffee__card{position:relative;width:300px;height:332px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.18))}
+.hc-coffee__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-coffee__art{display:block;position:absolute;left:0;top:0}
+
+.hc-coffee__lever{transform-box:view-box;transform-origin:207px 63px;transform:rotate(36deg);transition:transform .15s ease-in}
+.hc-coffee__card.is-open .hc-coffee__lever{transform:rotate(-30deg);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+
+.hc-coffee__stream{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .1s ease-in}
+.hc-coffee__card.is-open .hc-coffee__stream{stroke-dashoffset:0;transition:stroke-dashoffset .1s linear .06s}
+.hc-coffee__flow{opacity:0}
+.hc-coffee__card.is-open .hc-coffee__flow{opacity:1;transition:opacity .2s ease-out .5s;animation:hc-coffee-flow .7s linear .5s infinite}
+@keyframes hc-coffee-flow{to{stroke-dashoffset:-16}}
+
+/* the liquid and the text clip share one curve so the words surface exactly at the level */
+.hc-coffee__liquid{transform:translateY(134px);transition:transform .16s ease-in}
+.hc-coffee__card.is-open .hc-coffee__liquid{transform:translateY(0);transition:transform .2s cubic-bezier(.3,.6,.4,1) .14s}
+.hc-coffee__text{position:absolute;left:40px;top:192px;width:220px;height:134px;box-sizing:border-box;padding:18px 22px 0 24px;clip-path:inset(100% 0 0 0);transition:clip-path .16s ease-in}
+.hc-coffee__card.is-open .hc-coffee__text{clip-path:inset(0 0 0 0);transition:clip-path .2s cubic-bezier(.3,.6,.4,1) .14s}
+
+.hc-coffee__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#E9C08A}
+.hc-coffee__name{margin:2px 0 3px;font:500 23px/28px "Newsreader",Georgia,serif;color:#FAF9F5}
+.hc-coffee__sentence{margin:0;font:400 15.5px/21px "Newsreader",Georgia,serif;color:#FAF9F5}
+.hc-coffee__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#FAF9F5}
+.hc-coffee__link{display:block;margin-top:6px;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#F4E2A1}
+
+.hc-coffee__card.is-reduced,.hc-coffee__card.is-reduced *{transition:none!important;animation:none!important}

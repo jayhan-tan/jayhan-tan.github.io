@@ -1,0 +1,34 @@
+.hc-bread__card{position:relative;width:348px;height:316px;opacity:0;transition:opacity .16s ease-in;filter:drop-shadow(0 12px 16px rgba(84,58,30,.2)) drop-shadow(0 1px 2px rgba(84,58,30,.18))}
+.hc-bread__card.is-open{opacity:1;transition:opacity .08s ease-out}
+.hc-bread__card svg{display:block}
+.hc-bread__body{position:absolute;left:0;top:0}
+
+.hc-bread__glow{opacity:0;transition:opacity .15s ease-in}
+.hc-bread__card.is-open .hc-bread__glow{opacity:1;transition:opacity .22s ease-out .04s}
+.hc-bread__lamp{opacity:0;transition:opacity .15s}
+.hc-bread__card.is-open .hc-bread__lamp{opacity:1;transition:opacity .1s ease-out .05s}
+.hc-bread__dial{transform-box:view-box;transform-origin:58px 29px;transform:rotate(-130deg);transition:transform .15s ease-in}
+.hc-bread__card.is-open .hc-bread__dial{transform:rotate(42deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.hc-bread__loaves{opacity:.25;transition:opacity .15s ease-in}
+.hc-bread__card.is-open .hc-bread__loaves{opacity:1;transition:opacity .2s ease-out .06s}
+.hc-bread__card.is-open .hc-bread__element{animation:hc-bread-heat 3.2s ease-in-out 1s infinite alternate}
+@keyframes hc-bread-heat{from{opacity:1}to{opacity:.55}}
+
+.hc-bread__stage{position:absolute;left:30px;top:60px;width:288px;height:196px;perspective:1300px;perspective-origin:50% -120px;pointer-events:none}
+.hc-bread__door{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(0deg);transition:transform .18s ease-in}
+.hc-bread__card.is-open .hc-bread__door{transform:rotateX(-90deg);animation:hc-bread-door .56s linear both}
+@keyframes hc-bread-door{0%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.55,.05,.75,.5)}46%{transform:rotateX(-98deg);animation-timing-function:cubic-bezier(.3,.6,.4,1)}70%{transform:rotateX(-87deg);animation-timing-function:cubic-bezier(.5,0,.5,1)}100%{transform:rotateX(-90deg)}}
+.hc-bread__face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hc-bread__face--back{transform:rotateX(180deg)}
+
+.hc-bread__text{position:absolute;left:58px;top:76px;width:232px;opacity:0;transition:opacity .12s ease-in}
+.hc-bread__card.is-open .hc-bread__text{opacity:1;transition:opacity .16s ease-out .08s}
+.hc-bread__kind{margin:0;font:500 12px/16px "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B4A1E}
+.hc-bread__name{margin:2px 0 4px;font:500 23px/28px "Newsreader",Georgia,serif;color:#141413}
+.hc-bread__sentence{margin:0;font:400 15.5px/21px "Newsreader",Georgia,serif;color:#141413}
+.hc-bread__points{margin:6px 0 0;padding:0;list-style:none;font:400 12px/18px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#141413}
+.hc-bread__link{display:block;margin-top:8px;padding-top:6px;border-top:1px solid #C9A864;font:600 14px/20px "Hanken Grotesk",system-ui,sans-serif;color:#8A3C28}
+
+.hc-bread__card.is-reduced,.hc-bread__card.is-reduced *{transition:none!important;animation:none!important}
+/* phone: the host scales the card to fit 300px; these sizes keep the small text at 12px or more once scaled */
+.hc-bread.is-phone .hc-bread__kind,.hc-bread.is-phone .hc-bread__points,.hc-bread.is-phone .hc-bread__link{font-size:14.2px}

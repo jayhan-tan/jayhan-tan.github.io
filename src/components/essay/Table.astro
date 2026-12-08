@@ -1,0 +1,9 @@
+---
+/* A ruled table with a caption. Wrap a Markdown table in it, with blank lines around the table. */
+interface Props { caption: string; id: string }
+const { caption, id } = Astro.props;
+---
+<div class="tbl" role="group" aria-labelledby={id}>
+  <div class="tbl-cap" id={id}>{caption}</div>
+  <slot />
+</div>

@@ -1,0 +1,17 @@
+---
+/* The ruled spec row under a project's title: stack, users, status, role, links. */
+interface Item { label: string; value?: string; links?: { text: string; href: string }[] }
+interface Props { items: Item[]; label: string }
+const { items, label } = Astro.props;
+---
+<dl class="spec" aria-label={label}>
+  {items.map((it) => (
+    <div>
+      <dt>{it.label}</dt>
+      <dd>
+        {it.value}
+        {it.links && it.links.map((l, i) => (<>{i > 0 && ', '}<a href={l.href}>{l.text}</a></>))}
+      </dd>
+    </div>
+  ))}
+</dl>

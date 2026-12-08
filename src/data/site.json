@@ -1,0 +1,61 @@
+{
+  "name": "Jay Han Tan",
+  "title": "Jay Han Tan | Portfolio",
+  "description": "Jay Han Tan, an Information Systems undergraduate at Singapore Management University who builds and runs LLM applications end to end.",
+  "skipLink": "Skip to content",
+  "nav": [
+    { "label": "About", "href": "/#about" },
+    { "label": "Projects", "href": "/#projects" },
+    { "label": "Writing", "href": "/#writing" }
+  ],
+  "navContact": { "label": "Contact", "href": "/#contact" },
+  "hero": {
+    "hello": "Hello, I'm",
+    "nameFirst": "Jay Han",
+    "nameLast": "Tan",
+    "intro": "Y2 Information Systems undergraduate at Singapore Management University who builds and runs LLM applications end to end.",
+    "primary": { "label": "View projects", "href": "#projects" },
+    "secondary": { "label": "Read the writing", "href": "#writing" },
+    "portraitAlt": "Jay Han Tan, from the chest up, in a grey jacket with a backpack.",
+    "fieldLabel": "Things about Jay Han. Use the arrow keys to move between them; Enter pins a card open.",
+    "hintPointer": "Hover an icon. Drag to explore.",
+    "hintTouch": "Tap an icon. Drag to explore.",
+    "listLabel": "Everything in the field, in full"
+  },
+  "sections": {
+    "about": { "title": "About", "range": "Biographical note" },
+    "projects": { "title": "Projects", "range": "PL. 02 to 07" },
+    "writing": { "title": "Writing" },
+    "contact": { "title": "Contact" }
+  },
+  "facts": [
+    { "label": "Education", "value": "BSc Information Systems, Singapore Management University, 2025 to 2029 (expected)" },
+    { "label": "Based in", "value": "Singapore" }
+  ],
+  "contact": [
+    { "label": "Email", "text": "jayhan.tan@gmail.com", "href": "mailto:jayhan.tan@gmail.com" },
+    { "label": "LinkedIn", "text": "linkedin.com/in/jayhantan", "href": "https://linkedin.com/in/jayhantan" },
+    { "label": "GitHub", "text": "github.com/slipsternum", "href": "https://github.com/slipsternum" }
+  ],
+  "footer": {
+    "place": "Singapore",
+    "backToTop": "Back to top",
+    "credits": "Object plates are public-domain images from The Metropolitan Museum of Art, reworked and printed in two inks. The portrait is the author's own. Hero icons: Fluent Emoji Flat by Microsoft (MIT), Devicon (MIT) and Simple Icons (CC0); the logos remain their owners' trademarks. Set in Newsreader, Hanken Grotesk and IBM Plex Mono."
+  },
+  "project": {
+    "back": "All projects",
+    "contents": "Contents",
+    "backToProjects": "Back to projects",
+    "factsLabel": "Project facts"
+  },
+  "writing": {
+    "back": "All writing",
+    "entry": "entry",
+    "entries": "entries"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is nothing at this address.",
+    "home": "Go to the home page"
+  }
+}

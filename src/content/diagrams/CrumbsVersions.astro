@@ -1,0 +1,28 @@
+---
+/* crumbs: what happens to an agent's write, by the version it carries (Figure 1 of the versions post). */
+---
+<defs><marker id="ah-versions" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="120" y="14" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="39">Agent reads the ticket</text>
+<text class="ds" x="270" y="58">full read: version; brief: note_version</text>
+<path class="dl" d="M270 74V98" marker-end="url(#ah-versions)"/>
+<rect class="dn" x="120" y="100" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="125">Write with that token</text>
+<text class="ds" x="270" y="144">update_ticket, link, merge, archive</text>
+<path class="dl" d="M270 160V184" marker-end="url(#ah-versions)"/>
+<rect class="dn" x="120" y="186" width="300" height="60" rx="3"/>
+<text class="dt" x="270" y="211">Write lock, then the check</text>
+<text class="ds" x="270" y="230">BEGIN IMMEDIATE in SQLite</text>
+<path class="dl" d="M270 246V266M115 266H525"/>
+<path class="dl" d="M115 266V288" marker-end="url(#ah-versions)"/>
+<path class="dl" d="M320 266V288" marker-end="url(#ah-versions)"/>
+<path class="dl" d="M525 266V288" marker-end="url(#ah-versions)"/>
+<rect class="dn dn-a" x="20" y="290" width="190" height="60" rx="3"/>
+<text class="dt" x="115" y="315">Current</text>
+<text class="ds" x="115" y="334">applied, new version back</text>
+<rect class="dn dn-r" x="225" y="290" width="190" height="60" rx="3"/>
+<text class="dt" x="320" y="315">Stale</text>
+<text class="ds" x="320" y="334">refused, with what changed</text>
+<rect class="dn dn-b" x="430" y="290" width="190" height="60" rx="3"/>
+<text class="dt" x="525" y="315">Note tier, big write</text>
+<text class="ds" x="525" y="334">refused: read in full</text>
