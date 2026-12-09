@@ -9,7 +9,8 @@ import '../../styles/essay.css';
 import { resolve } from 'node:path';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('writing', (p) => !p.data.draft);
+  /* Drafts get a page in dev so the editor portal can preview them. */
+  const posts = await getCollection('writing', (p) => import.meta.env.DEV || !p.data.draft);
   return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 

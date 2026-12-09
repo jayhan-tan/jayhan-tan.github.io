@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- Dev only: the editor portal, served at /_editor by src/dev/source-link.mjs during astro dev.
+     It is plain HTML outside Astro's pages, so content saves reload only the preview frame. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site editor</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/node_modules/@fontsource-variable/newsreader/index.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/hanken-grotesk/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/hanken-grotesk/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/ibm-plex-mono/400.css">
+<link rel="stylesheet" href="/src/dev/editor/editor.css">
+</head>
+<body>
+<div class="app" id="app" data-mode="split">
+  <header class="bar">
+    <span class="brand"><i data-lucide="pen-line"></i>Site editor</span>
+    <span class="path" id="path">No file open</span>
+    <span class="grow"></span>
+    <div class="seg" role="radiogroup" aria-label="Editing mode">
+      <button type="button" role="radio" data-mode="source" aria-checked="false"><i data-lucide="code"></i>Source</button>
+      <button type="button" role="radio" data-mode="live" aria-checked="false"><i data-lucide="file-text"></i>Live</button>
+      <button type="button" role="radio" data-mode="split" aria-checked="true"><i data-lucide="columns-2"></i>Split</button>
+    </div>
+    <div class="menu-wrap">
+      <button type="button" class="btn" id="insert-btn" aria-haspopup="menu" aria-expanded="false"><i data-lucide="plus"></i>Insert</button>
+      <div class="menu" id="insert-menu" role="menu" hidden></div>
+    </div>
+    <span class="status" id="status" aria-live="polite"></span>
+    <button type="button" class="btn" id="url-btn" hidden><i data-lucide="link"></i>Change URL</button>
+    <button type="button" class="btn" id="publish-btn" hidden></button>
+    <button type="button" class="btn" id="vscode-btn" title="Open in VS Code" aria-label="Open in VS Code"><i data-lucide="square-arrow-out-up-right"></i></button>
+    <button type="button" class="btn" id="commit-btn"><i data-lucide="git-commit-horizontal"></i>Commit<span class="count" id="change-count" hidden></span></button>
+  </header>
+
+  <nav class="side" id="side" aria-label="Files">
+    <button type="button" class="btn primary wide" id="new-btn"><i data-lucide="file-plus"></i>New article</button>
+    <div id="tree"></div>
+  </nav>
+
+  <main class="work" id="work">
+    <section class="pane preview" id="preview-pane" aria-label="Page preview">
+      <div class="pane-head"><span id="preview-url"></span><span class="hint">Alt+click the page to jump to its source</span></div>
+      <iframe id="preview" title="Page preview"></iframe>
+    </section>
+    <section class="pane source" aria-label="Source">
+      <div class="empty" id="empty">
+        <p>Open a file from the list, or start a new article.</p>
+      </div>
+      <div class="cm-host" id="editor"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<dialog id="new-dialog">
+  <form method="dialog" class="dlg" id="new-form">
+    <h2>New article</h2>
+    <label>Title<input name="title" autocomplete="off" placeholder="Why the router can only add review"></label>
+    <label>Summary<textarea name="summary" rows="3" placeholder="One sentence on what the post argues."></textarea></label>
+    <p class="note" id="new-url"></p>
+    <p class="err" id="new-err" hidden></p>
+    <div class="actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn primary">Create draft</button></div>
+  </form>
+</dialog>
+
+<dialog id="url-dialog">
+  <form method="dialog" class="dlg" id="url-form">
+    <h2>Change URL</h2>
+    <p class="note" id="url-current"></p>
+    <label>New URL name<input name="slug" autocomplete="off"></label>
+    <p class="note">Links to the old URL in the site's files, including the hero item, are updated. Links elsewhere on the web will break.</p>
+    <p class="err" id="url-err" hidden></p>
+    <div class="actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn primary">Change URL</button></div>
+  </form>
+</dialog>
+
+<dialog id="publish-dialog">
+  <form method="dialog" class="dlg" id="publish-form">
+    <h2 id="publish-title"></h2>
+    <p class="note" id="publish-note"></p>
+    <p class="err" id="publish-err" hidden></p>
+    <div class="actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn primary" id="publish-go"></button></div>
+  </form>
+</dialog>
+
+<dialog id="commit-dialog">
+  <form method="dialog" class="dlg" id="commit-form">
+    <h2>Commit content changes</h2>
+    <ul class="files" id="commit-files"></ul>
+    <label>Message<input name="message" autocomplete="off"></label>
+    <p class="note">Commits locally on the current branch. Nothing is pushed.</p>
+    <p class="err" id="commit-err" hidden></p>
+    <div class="actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn primary">Commit</button></div>
+  </form>
+</dialog>
+
+<dialog id="figure-dialog">
+  <form method="dialog" class="dlg" id="figure-form">
+    <h2>Insert figure</h2>
+    <label>Diagram<select name="diagram" id="figure-diagram"></select></label>
+    <label>Caption<input name="caption" autocomplete="off" placeholder="What the diagram shows."></label>
+    <div class="actions"><button type="button" class="btn" value="cancel">Cancel</button><button type="submit" class="btn primary">Insert</button></div>
+  </form>
+</dialog>
+
+<input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
+
+<script type="module" src="/src/dev/editor/app.js"></script>
+</body>
+</html>

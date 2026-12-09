@@ -1,4 +1,4 @@
-/* Dev only: Alt+click anything on a page to open its source in the editor.
+/* Dev only: Alt+click anything on a page to open its source, and the editor portal at /_editor.
    An mdast plugin for Sätteri (Astro's Markdown processor) stamps each MDX block with
    data-src="<file>:<line>"; a figure also gets data-src-diagram pointing at its diagram
    component. The client script sends the click to Vite's /__open-in-editor. Hero items resolve
@@ -7,8 +7,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { satteri } from '@astrojs/markdown-satteri';
+import { editorApi } from './editor-api.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '../..');
+const EDITOR_DEPS = ['@codemirror/view', '@codemirror/state', '@codemirror/commands', '@codemirror/autocomplete','@codemirror/lang-markdown', '@codemirror/language', '@lezer/highlight', 'lucide'];
 const HERO_JSON = resolve(HERE, '../data/hero-items.json');
 const CLIENT = resolve(HERE, 'source-link-client.js').replace(/\\/g, '/');
 
@@ -68,10 +71,19 @@ export default function sourceLink() {
     hooks: {
       'astro:config:setup': ({ command, updateConfig, injectScript }) => {
         if (command !== 'dev') return;
-        updateConfig({ markdown: { processor: satteri({ mdastPlugins: [sourceLines] }) } });
+        updateConfig({
+          markdown: { processor: satteri({ mdastPlugins: [sourceLines] }) },
+          vite: { optimizeDeps: { include: EDITOR_DEPS } },
+        });
         injectScript('page', `import ${JSON.stringify(CLIENT)};`);
       },
       'astro:server:setup': ({ server }) => {
+        server.middlewares.use('/__editor/api', editorApi(ROOT));
+        server.middlewares.use((req, res, next) => {
+          if (!/^\/_editor\/?(\?|$)/.test(req.url)) return next();
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(readFileSync(resolve(HERE, 'editor/editor.html')));
+        });
         server.middlewares.use('/__source-hero', (req, res) => {
           const key = new URL(req.url, 'http://x').searchParams.get('key') || '';
           const line = heroLine(key);
