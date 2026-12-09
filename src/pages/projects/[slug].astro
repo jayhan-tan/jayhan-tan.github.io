@@ -7,6 +7,7 @@ import Toc from '../../components/essay/Toc.astro';
 import { essayComponents } from '../../components/essay/components';
 import site from '../../data/site.json';
 import '../../styles/essay.css';
+import { resolve } from 'node:path';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -16,9 +17,11 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const d = entry.data;
+/* Dev only: Alt+click on the page head opens the entry's frontmatter (see src/dev/source-link.mjs). */
+const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).replaceAll('\\', '/')}:1` : undefined;
 ---
 <Base title={`${d.title} | ${site.name}`} description={d.description} current="Projects" skipTo="#essay">
-<main class="wrap" id="main">
+<main class="wrap" id="main" data-src={src}>
   <a class="back" href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{site.project.back}</a>
 
   <div class="proj-head g12">

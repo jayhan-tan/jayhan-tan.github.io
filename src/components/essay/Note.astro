@@ -3,4 +3,4 @@
 interface Props { n: string | number }
 const { n } = Astro.props;
 ---
-<aside class="sn" id={`note-${n}`}><b>{n}</b><slot /></aside>
+<aside class="sn" id={`note-${n}`} data-src={Astro.props['data-src']}><b>{n}</b><slot /></aside>

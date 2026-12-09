@@ -3,7 +3,7 @@
 interface Props { caption: string; id: string }
 const { caption, id } = Astro.props;
 ---
-<div class="tbl" role="group" aria-labelledby={id}>
+<div class="tbl" role="group" aria-labelledby={id} data-src={Astro.props['data-src']}>
   <div class="tbl-cap" id={id}>{caption}</div>
   <slot />
 </div>

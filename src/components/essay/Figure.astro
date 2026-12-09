@@ -23,7 +23,7 @@ const leader = (note: NoteSpec) => {
   return `M${x} ${y + 10}V${note.y}H${NOTE_X}`;
 };
 ---
-<figure class="fig" aria-labelledby={`${id}-cap`}>
+<figure class="fig" aria-labelledby={`${id}-cap`} data-src={Astro.props['data-src']} data-src-diagram={Astro.props['data-src-diagram']}>
   <div class="fig-plot" tabindex="0" role="group" aria-label={`Figure ${n}`}>
     <svg class="fig-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
       <g id={`${id}-d`}>
