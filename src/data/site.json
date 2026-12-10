@@ -46,10 +46,13 @@
     "back": "All projects",
     "contents": "Contents",
     "backToProjects": "Back to projects",
-    "factsLabel": "Project facts"
+    "factsLabel": "Project facts",
+    "relatedOne": "Related article",
+    "relatedMany": "Related articles"
   },
   "writing": {
     "back": "All writing",
+    "project": "Project",
     "entry": "entry",
     "entries": "entries"
   },

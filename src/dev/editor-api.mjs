@@ -175,18 +175,6 @@ function addHeroItem(root, post) {
   return true;
 }
 
-function removeHeroItem(root, slug) {
-  const { lines, eol } = heroLines(root);
-  const href = `"href":"/writing/${slug}/"`;
-  const i = lines.findIndex((l) => l.includes(href));
-  if (i < 0) return false;
-  lines.splice(i, 1);
-  const close = lines.lastIndexOf(']');
-  lines[close - 1] = lines[close - 1].trimEnd().replace(/,$/, '');
-  writeFileSync(join(root, HERO), lines.join(eol));
-  return true;
-}
-
 function setDraft(root, read, write, { path, draft }) {
   if (!path.startsWith('src/content/writing/')) throw new HttpError(400, 'Only posts have a draft state.');
   const text = read(path);
@@ -200,8 +188,9 @@ function setDraft(root, read, write, { path, draft }) {
   write(path, head + text.slice(m[0].length));
   const fm = frontmatter(head);
   const slug = basename(path, '.mdx');
-  const hero = draft ? removeHeroItem(root, slug) : addHeroItem(root, { slug, title: fm.title, summary: fm.summary });
-  return { draft, heroChanged: hero };
+  /* Unpublishing keeps the hero item; the build leaves a draft's item out of the hero. */
+  const heroAdded = draft ? false : addHeroItem(root, { slug, title: fm.title, summary: fm.summary });
+  return { draft, heroAdded };
 }
 
 function filesUnder(dir, exts) {

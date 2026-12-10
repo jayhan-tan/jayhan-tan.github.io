@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Spec from '../../components/essay/Spec.astro';
 import Toc from '../../components/essay/Toc.astro';
+import PostList from '../../components/PostList.astro';
 import { essayComponents } from '../../components/essay/components';
 import site from '../../data/site.json';
 import '../../styles/essay.css';
@@ -17,6 +18,8 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const d = entry.data;
+const related = (await getCollection('writing')).filter((p) => p.data.project?.id === entry.id && (import.meta.env.DEV || !p.data.draft));
+const relatedLabel = related.length === 1 ? site.project.relatedOne : site.project.relatedMany;
 /* Dev only: Alt+click on the page head opens the entry's frontmatter (see src/dev/source-link.mjs). */
 const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).replaceAll('\\', '/')}:1` : undefined;
 ---
@@ -28,6 +31,9 @@ const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).r
     <div class="ph-text">
       <h1 class="title">{d.title}</h1>
       <p class="lede">{d.lede}</p>
+      {related.length > 0 && (
+        <a class="btn btn-secondary related-jump" href="#related">{relatedLabel} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      )}
     </div>
     <figure class="tplate">
       <div class={`plate${d.image.kind === 'plate' ? ' is-plate' : ''}`}>
@@ -43,6 +49,13 @@ const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).r
     <Toc headings={headings} title={site.project.contents} />
     <Content components={essayComponents} />
   </article>
+
+  {related.length > 0 && (
+    <section class="related" id="related" aria-labelledby="h-related">
+      <div class="sec-head"><div class="sec-title"><h2 id="h-related">{relatedLabel}</h2></div></div>
+      <PostList posts={related} />
+    </section>
+  )}
 
   <div class="end-actions">
     {d.actions.map((a, i) => (

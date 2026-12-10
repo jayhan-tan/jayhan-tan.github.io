@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Anchor from '../components/Anchor.astro';
+import PostList from '../components/PostList.astro';
 import About from '../content/home/about.mdx';
 import site from '../data/site.json';
 import { formatDate, isoDate } from '../lib/dates';
@@ -57,15 +58,7 @@ const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : sit
     <div class="wrap">
       <section id="writing" aria-labelledby="h-writing">
         <div class="sec-head"><div class="sec-title"><h2 id="h-writing">{s.writing.title}</h2></div><p class="mono range">{entries}</p></div>
-        <ol class="posts">
-          {posts.map((p) => (
-            <li class="post"><a href={`/writing/${p.id}/`}>
-              <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
-              <h3>{p.data.title}</h3>
-              <p>{p.data.summary}</p>
-            </a></li>
-          ))}
-        </ol>
+        <PostList posts={posts} />
       </section>
     </div>
   </div>
@@ -103,15 +96,6 @@ const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : sit
   .card p{font-size:1.0625rem;line-height:1.55;color:#34332F;max-width:46ch;text-wrap:pretty}
   .card .meta{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:0 12px;font-size:.75rem;color:var(--muted)}
 
-  /* writing */
-  .posts{list-style:none;padding:0;border-top:1px solid var(--hair-2)}
-  .post a{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:baseline;padding:22px 0 24px;border-bottom:1px solid var(--hair-2);text-decoration:none}
-  .post time{grid-column:1 / span 2;font:400 .8125rem var(--mono);color:var(--muted);white-space:nowrap}
-  .post h3{grid-column:3 / span 6;font-family:var(--serif);font-weight:600;font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.2;letter-spacing:-.01em}
-  .post p{grid-column:9 / span 4;color:var(--muted);font-size:1.0625rem;line-height:1.5}
-  .post a:hover h3,.post a:focus-visible h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
-  .post a:hover{background:var(--beige)}
-
   /* contact */
   .links{grid-column:1 / span 8;list-style:none;padding:0;border-top:1px solid var(--ink)}
   .links li{display:grid;grid-template-columns:7.5rem 1fr;align-items:baseline;gap:12px;padding:20px 0;border-bottom:1px solid var(--hair-2)}
@@ -124,9 +108,6 @@ const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : sit
     .about .body,.about dl{grid-column:1 / -1}
     .about dl{margin-top:28px}
     .links{grid-column:1 / -1}
-    .post time{grid-column:1 / -1;margin-bottom:4px}
-    .post h3{grid-column:1 / -1}
-    .post p{grid-column:1 / -1;margin-top:4px}
   }
   @media (max-width:640px){
     .cards{grid-template-columns:1fr}

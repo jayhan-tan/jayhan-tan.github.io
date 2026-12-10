@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Toc from '../../components/essay/Toc.astro';
 import { essayComponents } from '../../components/essay/components';
@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const d = entry.data;
+const project = d.project ? await getEntry(d.project) : undefined;
 /* Dev only: Alt+click on the page head opens the entry's frontmatter (see src/dev/source-link.mjs). */
 const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).replaceAll('\\', '/')}:1` : undefined;
 ---
@@ -29,6 +30,7 @@ const src = import.meta.env.DEV && entry.filePath ? `${resolve(entry.filePath).r
       <h1 class="title is-post">{d.title}</h1>
       <p class="lede">{d.summary}</p>
       <p class="mono post-meta"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time></p>
+      {project && <p class="mono post-meta project-of">{site.writing.project}: <a href={`/projects/${project.id}/`}>{project.data.title}</a></p>}
     </div>
   </div>
 

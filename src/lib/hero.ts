@@ -13,7 +13,17 @@ export type HeroItem = {
   icon: { pack: string; name?: string; file?: string };
 };
 
-export const HERO_ITEMS = items as HeroItem[];
+/* A post's item stays in hero-items.json while the post is a draft, and is left out of the hero
+   until the post is published. */
+function isDraftPost(href?: string) {
+  const slug = href?.match(/^\/writing\/([^/]+)\/$/)?.[1];
+  const file = slug && path.join(process.cwd(), 'src/content/writing', `${slug}.mdx`);
+  if (!file || !fs.existsSync(file)) return false;
+  const front = fs.readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  return /^draft:\s*true\s*$/m.test(front);
+}
+
+export const HERO_ITEMS = (items as HeroItem[]).filter((i) => !(i.target.type === 'post' && isDraftPost(i.target.href)));
 
 export const KIND_LABEL: Record<string, string> = {
   tech: 'Technology',

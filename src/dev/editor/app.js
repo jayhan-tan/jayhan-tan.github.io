@@ -309,12 +309,40 @@ function updateActions() {
   const hasUrl = isPost || path.startsWith('src/content/projects/');
   $('url-btn').hidden = !hasUrl;
   $('publish-btn').hidden = !isPost;
+  $('project-pick').hidden = !isPost;
+  if (isPost) {
+    const current = view.state.doc.toString().match(/^---\r?\n[\s\S]*?^project:\s*(\S+)/m)?.[1] || '';
+    $('project-select').innerHTML = [{ slug: '', title: 'No project' }, ...state.tree.projects]
+      .map((p) => `<option value="${esc(p.slug)}"${p.slug === current ? ' selected' : ''}>${esc(p.title)}</option>`)
+      .join('');
+  }
   if (isPost) {
     const draft = entryFor(path)?.draft;
     $('publish-btn').innerHTML = draft ? `${icon('send')}Publish` : `${icon('eye-off')}Unpublish`;
   }
   drawIcons();
 }
+
+/* The project picker sets, changes or removes the post's project: line in its frontmatter. */
+$('project-select').addEventListener('change', (e) => {
+  const slug = e.target.value;
+  const doc = view.state.doc.toString();
+  const fm = doc.match(/^---\r?\n[\s\S]*?\r?\n---/);
+  if (!fm) return toast('This post has no frontmatter.');
+  const eol = doc.includes('\r\n') ? '\r\n' : '\n';
+  const line = fm[0].match(/^project:.*(\r?\n)?/m);
+  let change;
+  if (line) {
+    const from = line.index;
+    change = slug ? { from, to: from + line[0].trimEnd().length, insert: `project: ${slug}` } : { from, to: from + line[0].length, insert: '' };
+  } else if (slug) {
+    const summary = fm[0].match(/^summary:.*$/m);
+    const at = summary ? summary.index + summary[0].length : fm[0].lastIndexOf('---') - eol.length;
+    change = { from: at, insert: `${eol}project: ${slug}` };
+  }
+  if (change) view.dispatch({ changes: change });
+  toast(slug ? `Listed on the ${e.target.selectedOptions[0].textContent} page.` : 'Not listed on any project page.');
+});
 
 async function refreshChanges() {
   try {
@@ -392,14 +420,14 @@ const publishDlg = wireDialog('publish-dialog', async () => {
   await loadTree();
   updateActions();
   refreshChanges();
-  toast(draft ? 'Unpublished. The hero item was removed.' : res.heroChanged ? 'Published, with a hero item added.' : 'Published.');
+  toast(draft ? 'Unpublished. Its hero item is kept and hidden until it is published again.' : res.heroAdded ? 'Published, with a hero item added.' : 'Published.');
 });
 $('publish-btn').addEventListener('click', () => {
   const draft = entryFor(state.file.path).draft;
   $('publish-title').textContent = draft ? 'Publish this post' : 'Unpublish this post';
   $('publish-note').textContent = draft
-    ? 'The post joins the writing list on the home page, and a hero item is added for it: its title as the name and its summary as the card text. The site updates when the branch is pushed.'
-    : 'The post leaves the writing list, its page is not built, and its hero item is removed.';
+    ? 'The post joins the writing list on the home page and its hero item shows again. A post with no hero item gets one: its title as the name and its summary as the card text. The site updates when the branch is pushed.'
+    : 'The post leaves the writing list and its page is not built. Its hero item stays in hero-items.json, hidden from the hero until the post is published again.';
   $('publish-go').textContent = draft ? 'Publish' : 'Unpublish';
   publishDlg.showModal();
 });

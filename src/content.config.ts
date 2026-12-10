@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -32,6 +32,8 @@ const writing = defineCollection({
     summary: z.string(),
     description: z.string(),
     draft: z.boolean().default(false),
+    /* The project page the post is listed on, by its file name. */
+    project: reference('projects').optional(),
   }),
 });
 

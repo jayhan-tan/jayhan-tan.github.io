@@ -1,0 +1,35 @@
+---
+/* A list of posts, newest first: date, title and summary, each row linking to the post.
+   Used by the home page's writing section and a project page's related articles. */
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate } from '../lib/dates';
+
+interface Props {
+  posts: CollectionEntry<'writing'>[];
+}
+const posts = [...Astro.props.posts].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<ol class="posts">
+  {posts.map((p) => (
+    <li class="post"><a href={`/writing/${p.id}/`}>
+      <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+      <h3>{p.data.title}</h3>
+      <p>{p.data.summary}</p>
+    </a></li>
+  ))}
+</ol>
+
+<style>
+  .posts{list-style:none;padding:0;border-top:1px solid var(--hair-2)}
+  .post a{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:baseline;padding:22px 0 24px;border-bottom:1px solid var(--hair-2);text-decoration:none;color:inherit}
+  .post time{grid-column:1 / span 2;font:400 .8125rem var(--mono);color:var(--muted);white-space:nowrap}
+  .post h3{grid-column:3 / span 6;font-family:var(--serif);font-weight:600;font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.2;letter-spacing:-.01em}
+  .post p{grid-column:9 / span 4;color:var(--muted);font-size:1.0625rem;line-height:1.5}
+  .post a:hover h3,.post a:focus-visible h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+  .post a:hover{background:var(--beige)}
+  @media (max-width:1000px){
+    .post time{grid-column:1 / -1;margin-bottom:4px}
+    .post h3{grid-column:1 / -1}
+    .post p{grid-column:1 / -1;margin-top:4px}
+  }
+</style>

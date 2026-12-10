@@ -10,6 +10,12 @@ h1.title{font-family:var(--serif);font-weight:600;font-size:clamp(3.2rem,7.4vw,6
 h1.title.is-post{font-size:clamp(2.6rem,5.4vw,4.8rem);line-height:1.02;letter-spacing:-.025em}
 .lede{font-size:clamp(1.3rem,1.9vw,1.55rem);line-height:1.45;max-width:36ch;margin-top:clamp(18px,2vw,28px);text-wrap:pretty}
 .post-meta{margin-top:18px}
+.post-meta+.post-meta{margin-top:4px}
+.post-meta a{color:var(--ink);text-decoration:underline;text-underline-offset:.2em}
+.post-meta a:hover{color:var(--clay-ink)}
+.related-jump{margin-top:clamp(22px,2.4vw,32px)}
+.related{margin-top:clamp(56px,7vw,96px);scroll-margin-top:24px}
+.related .sec-head h2{font-size:clamp(1.8rem,2.6vw,2.2rem);line-height:1.15;letter-spacing:-.015em}
 .tplate{grid-column:8 / span 5;margin:0}
 .tplate .cap{margin-top:12px}
 
