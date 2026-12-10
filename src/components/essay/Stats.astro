@@ -1,0 +1,12 @@
+---
+/* A row of headline figures, each a number with what it counts. */
+interface Stat { value: string; label: string }
+interface Props { caption: string; id: string; items: Stat[] }
+const { caption, id, items } = Astro.props;
+---
+<div class="stats" role="group" aria-labelledby={id} data-src={Astro.props['data-src']}>
+  <div class="tbl-cap" id={id}>{caption}</div>
+  <dl>
+    {items.map((s) => (<div><dt>{s.label}</dt><dd>{s.value}</dd></div>))}
+  </dl>
+</div>

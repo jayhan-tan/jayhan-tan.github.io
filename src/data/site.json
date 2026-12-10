@@ -54,7 +54,9 @@
     "back": "All writing",
     "project": "Project",
     "entry": "entry",
-    "entries": "entries"
+    "entries": "entries",
+    "scaffold": "Scaffold: replace with prose",
+    "checklist": "Before publishing: resolve and delete"
   },
   "notFound": {
     "title": "Page not found",

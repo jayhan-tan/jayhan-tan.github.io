@@ -5,5 +5,7 @@ import Ref from './Ref.astro';
 import Figure from './Figure.astro';
 import Table from './Table.astro';
 import Link from './Link.astro';
+import Stats from './Stats.astro';
+import Scaffold from './Scaffold.astro';
 
-export const essayComponents = { Block, Note, Ref, Figure, Table, a: Link };
+export const essayComponents = { Block, Note, Ref, Figure, Table, Stats, Scaffold, a: Link };

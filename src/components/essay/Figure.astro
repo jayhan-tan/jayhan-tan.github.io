@@ -3,7 +3,8 @@
    The slot holds the diagram's SVG elements, drawn in the left part of a width x height box
    (keep them left of x = 660). Each note puts a lettered marker at `at` and runs a leader to its
    note at height `y`. Below 1180px the diagram is shown cropped to `mobile` (a viewBox) and the
-   notes fold under it as a list. */
+   notes fold under it as a list; `mobileMin` sets its smallest width there (default 480px), and the
+   figure scrolls sideways below it. */
 interface NoteSpec { k: string; at: [number, number]; y: number; text: string }
 interface Props {
   id: string;
@@ -13,9 +14,10 @@ interface Props {
   width?: number;
   height: number;
   mobile: string;
+  mobileMin?: number;
   notes: NoteSpec[];
 }
-const { id, n, caption, label, width = 1000, height, mobile, notes } = Astro.props;
+const { id, n, caption, label, width = 1000, height, mobile, mobileMin, notes } = Astro.props;
 const NOTE_X = 680;
 const leader = (note: NoteSpec) => {
   const [x, y] = note.at;
@@ -36,7 +38,7 @@ const leader = (note: NoteSpec) => {
         {notes.map((note) => (<><path class="fg-ld" d={leader(note)} /><circle class="fg-ldot" cx={NOTE_X} cy={note.y} r="2.5" /></>))}
       </g>
     </svg>
-    <svg class="fig-svg-m" viewBox={mobile} aria-hidden="true"><use href={`#${id}-d`} /></svg>
+    <svg class="fig-svg-m" viewBox={mobile} aria-hidden="true" style={mobileMin ? `min-width:${mobileMin}px` : undefined}><use href={`#${id}-d`} /></svg>
     <ol class="fig-notes">
       {notes.map((note) => (<li style={`--y:${(((note.y - 16) / height) * 100).toFixed(2)}%`}><b>{note.k}</b>{note.text}</li>))}
     </ol>
