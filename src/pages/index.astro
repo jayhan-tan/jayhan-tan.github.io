@@ -10,7 +10,7 @@ import site from '../data/site.json';
 import { formatDate, isoDate } from '../lib/dates';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const posts = (await getCollection('writing', (p) => !p.data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = (await getCollection('writing', (p) => !p.data.draft && !p.data.unlisted)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const s = site.sections;
 const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : site.writing.entries}`;
 ---

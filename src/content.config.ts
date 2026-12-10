@@ -32,6 +32,10 @@ const writing = defineCollection({
     summary: z.string(),
     description: z.string(),
     draft: z.boolean().default(false),
+    /* Built and reachable by its URL, but left out of every listing, the sitemap and search engines. */
+    unlisted: z.boolean().default(false),
+    /* What kind of write-up it is. */
+    type: z.enum(['post-mortem', 'architecture decision', 'deep dive', 'measurement', 'migration', 'learning']).optional(),
     /* The project page the post is listed on, by its file name. */
     project: reference('projects').optional(),
   }),
