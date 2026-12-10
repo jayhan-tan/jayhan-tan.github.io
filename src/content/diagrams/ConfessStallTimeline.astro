@@ -1,0 +1,41 @@
+---
+/* SMU Confess, 20 to 22 Oct 2026 (SGT): the update queue stall, from the incident record and
+   interaction_latency. Kind: a = the stall itself, r = symptom, b = an unexplained gap. */
+const events: { t: string; what: string; sub: string; k?: 'a' | 'r' | 'b' | 'g' }[] = [
+  { t: '18:41', what: 'Router holds one submission ~37 s', sub: 'the whole batch waits behind it' },
+  { t: '19:01', what: 'One channel post fails', sub: 'network timeout; approval stranded' },
+  { t: '20:00', what: 'Busiest hour on record', sub: '2,076 updates in the hour' },
+  { t: '20:51:29', what: 'Flush timer dies', sub: 'logger.error format bug, nothing logged', k: 'a' },
+  { t: '20:55:05', what: 'One approval posted three times', sub: 'three taps in one batch', k: 'r' },
+  { t: '21:00', what: 'Dispatch p50 46 s, p95 95 s', sub: 'every update waits for 50 to pile up', k: 'r' },
+  { t: '22:00', what: 'Dispatch p50 66 s, p95 114 s', sub: '', k: 'r' },
+  { t: '00:00 to 01:12', what: 'Dispatch p50 62 to 83 s, p95 111 to 118 s', sub: '', k: 'r' },
+  { t: '00:41', what: 'Five copies of one confession posted', sub: 'one user, sixteen updates, one batch', k: 'r' },
+  { t: '01:12:57', what: 'Restart clears the stall', sub: 'shutdown re-raises the timer’s exception', k: 'g' },
+  { t: '01:12 to 06:05', what: 'No events at all for ~4.9 h', sub: 'unexplained: to confirm', k: 'b' },
+  { t: '06:05', what: 'Backlog drains', sub: 'up to 253 updates a minute' },
+  { t: '21 Oct', what: 'Batch and timer removed: lanes only', sub: '5cd384c0, 98e1b3c1, b8ccbd72, d75164ea, db2c934e', k: 'g' },
+  { t: '22 Oct', what: 'After-period measurement starts', sub: 'dispatch p50 3.7 ms to 10 Dec' },
+];
+const Y0 = 52;
+const STEP = 40;
+const dayBreak = 7; /* index of the first event on 21 Oct */
+const y = (i: number) => Y0 + i * STEP + (i >= dayBreak ? 20 : 0);
+const dot: Record<string, string> = { a: 'c2', r: 'c2', b: 'cg', g: 'c1' };
+---
+<text class="cv" x="0" y="20">20 Oct 2026</text>
+<text class="cv" x="0" y={y(dayBreak) - 26}>21 Oct 2026</text>
+<path class="dl" d={`M140 ${Y0 - 14}V${y(events.length - 1) + 6}`} />
+<path class="dl" stroke="#FAF9F5" stroke-width="3" d={`M140 ${y(10) - 30}V${y(10) + 24}`} />
+<path class="dl" stroke-dasharray="3 3" d={`M140 ${y(10) - 30}V${y(10) + 24}`} />
+<rect class="c2" x="150" y={y(3) - 16} width="482" height={y(9) - y(3) - 4} rx="3" opacity=".1" />
+{events.map((e, i) => (
+  <g>
+    <text class="cl" x="124" y={y(i) + 4} text-anchor="end">{e.t}</text>
+    {e.k === 'b'
+      ? <circle cx="140" cy={y(i)} r="6" fill="#FAF9F5" stroke="#141413" stroke-dasharray="2 2" />
+      : <circle class={e.k ? dot[e.k] : ''} cx="140" cy={y(i)} r={e.k === 'a' ? 8 : 6} stroke="#FAF9F5" stroke-width="2" fill={e.k ? undefined : '#141413'} />}
+    <text class="cv" x="160" y={y(i) + 4}>{e.what}</text>
+    {e.sub && <text class="cl" x="160" y={y(i) + 19}>{e.sub}</text>}
+  </g>
+))}

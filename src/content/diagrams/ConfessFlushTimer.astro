@@ -1,0 +1,47 @@
+---
+/* SMU Confess, 20 Oct 2026: the batch had two flush triggers. With the 2 s timer dead, only the
+   size limit was left, so an update waited until 49 more had arrived. Bottom: that wait at three
+   arrival rates, estimated as 50 / rate (rates from 10 Nov to 10 Dec 2026, for scale). */
+const filled = 23;
+const cells = Array.from({ length: 50 }, (_, i) => ({ x: 236 + (i % 10) * 16, y: 34 + Math.floor(i / 10) * 16, on: i < filled }));
+const X0 = 250;
+const S = 370 / 600; /* px per second */
+const rows = [
+  { label: 'At the median rate', sub: '5 a minute', s: 600, v: '600 s (10 min)', y: 262 },
+  { label: 'At the p99 rate', sub: '38 a minute', s: 79, v: '79 s', y: 306 },
+  { label: 'At the busiest minute', sub: '120 a minute', s: 25, v: '25 s', y: 350 },
+];
+---
+<defs><marker id="ah-flush" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="20" y="40" width="150" height="56" rx="3"/>
+<text class="dt" x="95" y="64">Queue</text>
+<text class="ds" x="95" y="82">arrival order</text>
+<path class="dl" d="M170 68H222" marker-end="url(#ah-flush)"/>
+<rect class="dn" x="226" y="24" width="180" height="96" rx="3"/>
+{cells.map((c) => <rect x={c.x} y={c.y} width="12" height="12" rx="1" fill={c.on ? '#141413' : 'none'} stroke="#141413" stroke-width=".8" />)}
+<text class="ds" x="316" y="136">{filled} of 50 in the batch</text>
+<path class="dl" stroke-dasharray="4 4" d="M406 52H470" />
+<path class="dl" d="M406 92H470" />
+<rect class="dn dn-b" x="470" y="30" width="160" height="44" rx="3"/>
+<text class="dt" x="550" y="50">Timer: every 2 s</text>
+<text class="ds" x="550" y="66">dead from 20:51:29</text>
+<rect class="dn" x="470" y="80" width="160" height="44" rx="3"/>
+<text class="dt" x="550" y="100">Size limit: 50th</text>
+<text class="ds" x="550" y="116">the only trigger left</text>
+<path class="dl" d="M550 124V160H95V178" marker-end="url(#ah-flush)"/>
+<rect class="dn" x="20" y="180" width="150" height="34" rx="3"/>
+<text class="ds" x="95" y="201">dispatch the batch</text>
+<text class="cv" x="20" y="240">Wait to fill a batch of 50 (estimate: 50 / arrival rate)</text>
+{[200, 400, 600].map((t) => <line class="cg" x1={X0 + t * S} x2={X0 + t * S} y1="248" y2="368" />)}
+{rows.map((r) => (
+  <g>
+    <text class="cv" x="20" y={r.y}>{r.label}</text>
+    <text class="cl" x="20" y={r.y + 15}>{r.sub}</text>
+    <rect class="c2" x={X0} y={r.y - 12} width={r.s * S} height="22" rx="2"><title>{`${r.label} (${r.sub}): about ${r.v}`}</title></rect>
+    <text class="cv" x={r.s > 300 ? X0 + r.s * S - 8 : X0 + r.s * S + 8} y={r.y + 4} text-anchor={r.s > 300 ? 'end' : 'start'} fill={r.s > 300 ? '#FAF9F5' : undefined} style={r.s > 300 ? 'fill:#FAF9F5' : undefined}>{r.v}</text>
+  </g>
+))}
+<line class="cx" x1={X0} x2={X0} y1="248" y2="368" />
+<line class="cx" x1={X0} x2="630" y1="368" y2="368" />
+{[0, 200, 400, 600].map((t) => <text class="cl" x={X0 + t * S} y="384" text-anchor="middle">{t} s</text>)}
+<text class="cl" x={X0} y="404">Measured during the stall: p50 46 to 83 s</text>

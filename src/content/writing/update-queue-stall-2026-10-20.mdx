@@ -1,0 +1,212 @@
+---
+title: "Post-mortem: the 20 October update queue stall"
+date: 2026-12-10
+summary: On SMU Confess's busiest day, a logging bug killed the flush timer and every update waited a minute or more. The fix removed the timer rather than guarding it.
+project: smu-confess
+type: post-mortem
+description: A blameless post-mortem of the SMU Confess update queue stall of 20 October 2026, with its timeline, impact, trigger, amplifiers, fix and the latency before and after.
+unlisted: true
+---
+import ConfessStallTimeline from '../diagrams/ConfessStallTimeline.astro';
+import ConfessFlushTimer from '../diagrams/ConfessFlushTimer.astro';
+import ConfessBatchRace from '../diagrams/ConfessBatchRace.astro';
+import ConfessIntakeLanes from '../diagrams/ConfessIntakeLanes.astro';
+import ConfessDispatchLatency from '../diagrams/ConfessDispatchLatency.astro';
+
+<Scaffold>
+Summary paragraph, the trigger owned in the first lines:
+
+- 20 Oct 2026, 20:51:29 to 21 Oct, 01:12:57 SGT. On the busiest day on record, every tap and message on SMU Confess waited one to two minutes, and 7 duplicate posts went out to the channel.
+- The trigger was a bug: a logger.error call with a format error raised inside the batch failure handler and killed the 2 s flush timer.
+- The architecture made it big: a batch dispatched concurrently, with nothing watching the timer.
+- The fix removed the batch and the timer, so there is nothing left to die. Dispatch p50 is now 3.7 ms.
+- Context: [four intake designs in eight months](/writing/four-intake-designs-in-eight-months/) covers how the intake got here.
+</Scaffold>
+
+## Impact
+
+<Stats
+  id="stats-impact"
+  caption="20 October 2026"
+  items={[
+    { value: '17,058', label: 'updates that day, the most on record' },
+    { value: '2,076', label: 'updates in the 20:00 hour' },
+    { value: '4,066', label: 'updates that waited over 15 s' },
+    { value: '7', label: 'duplicate posts in the channel' },
+  ]}
+/>
+
+<Scaffold>
+- Dispatch wait (webhook receipt to handler start): p50 rose from about 1.3 s to 46 to 83 s; p95 reached 118 s.
+- 213 distinct authors that day: the most on record by updates and by authors, not by confessions (380 confessions on 1 Dec 2025).
+- Telegram expires a button press after about 15 s, so the 4,066 long waits are taps that could no longer be answered.
+- Peak live-message connections that evening: 18 connections from 11 users at 20:39.
+- Users re-tapped and re-sent because nothing happened; those repeats are what the races turned into duplicates.
+- No confession text, usernames or ids: describe duplicates by count only.
+</Scaffold>
+
+## Timeline
+
+<Scaffold>
+- Walk the timeline (Figure 1) in a few sentences: the load built from 19:30, the timer died at 20:51:29, latency climbed with traffic, a restart at 01:12:57 cleared it, the fix landed on 21 Oct.
+- The 4.9 h with no events after the restart (01:12 to 06:05), followed by a backlog drain at 253 updates a minute, is unexplained. Explain it or state it as unknown.
+</Scaffold>
+
+<Figure
+  id="fig-stall-timeline"
+  n={1}
+  height={630}
+  mobile="0 0 660 630"
+  mobileMin={600}
+  label="Timeline of 20 to 22 October 2026, SGT. 18:41, the router holds one submission about 37 seconds. 19:01, one channel post fails on a network timeout. 20:00, the busiest hour on record, 2,076 updates. 20:51:29, the flush timer dies. 20:55:05, one approval is posted three times. 21:00, dispatch p50 46 seconds, p95 95. 22:00, p50 66 seconds, p95 114. 21 October, 00:00 to 01:12, p50 62 to 83 seconds, p95 111 to 118. 00:41, five copies of one confession posted. 01:12:57, a restart clears the stall. 01:12 to 06:05, no events for about 4.9 hours, unexplained. 06:05, the backlog drains at up to 253 updates a minute. 21 October, the batch and timer are removed. 22 October, the after-period measurement starts."
+  caption="The stall, 20 to 22 Oct 2026, SGT. The shaded span is the stall; latency figures are interaction_latency dispatch waits for that window."
+  notes={[
+    { k: 'A', at: [645, 172], y: 172, text: 'From here only the 50-update size limit flushed the batch.' },
+    { k: 'B', at: [645, 432], y: 432, text: 'The restart surfaced the timer\'s own exception: the first log of the failure.' },
+    { k: 'C', at: [645, 472], y: 472, text: 'Not yet explained. Check whether it was the hotfix deploy.' },
+  ]}
+>
+  <ConfessStallTimeline />
+</Figure>
+
+## Root cause
+
+### Trigger: a format bug in an error path
+
+<Scaffold>
+- The batch failure handler called logger.error("Failed processing update batch (%s): %s", reason, exc).
+- The project's Logger.error takes log_entry as its second positional argument, so the call computed the format string with one argument for two placeholders and raised TypeError: not enough arguments for format string.
+- The handler meant to record a failed batch became a second, unhandled failure. The flush timer loop caught only cancellation, so the TypeError ended the loop and its task; the exception sat unretrieved on the task, so nothing printed.
+- What the original batch failure was is unknown: the bug that killed the timer also destroyed the message that would have named it.
+</Scaffold>
+
+<Figure
+  id="fig-flush"
+  n={2}
+  height={410}
+  mobile="0 0 660 410"
+  mobileMin={600}
+  label="The batch flush design. Updates go from the queue into a batch of up to 50; the drawing shows 23 of 50 filled. Two triggers flush it: a timer every 2 seconds, dead from 20:51:29, and the size limit at the 50th update, the only trigger left. Below, a bar chart of the estimated wait to fill a batch of 50, computed as 50 divided by the arrival rate: about 600 seconds at the median rate of 5 a minute, 79 seconds at the p99 rate of 38 a minute, and 25 seconds at the busiest minute of 120 a minute. The measured p50 during the stall was 46 to 83 seconds."
+  caption="Two flush triggers, one dead. With only the size limit left, an update's wait became a function of everyone else's traffic. The waits below are estimates (50 / arrival rate) from the November to December per-minute rates, for scale."
+  notes={[
+    { k: 'A', at: [645, 52], y: 52, text: 'About 99% of flushes came from the timer before it died.' },
+    { k: 'B', at: [645, 102], y: 102, text: 'After 20:51:29: 135 flushes, every one at exactly 50 updates.' },
+    { k: 'C', at: [645, 306], y: 306, text: 'Quiet traffic made the wait longer, not shorter.' },
+  ]}
+>
+  <ConfessFlushTimer />
+</Figure>
+
+### Amplifiers: the architecture
+
+<Scaffold>
+- Concurrent dispatch: the whole batch went to the handlers in one call, so handlers for the same user and the same post raced. Three Approve taps each read status = pending and each posted; five copies of one text each passed the pending check before any recorded its submission.
+- Head-of-line blocking: one moderation handler taking about 37 s held up everyone else's updates in the batch.
+- No supervision: nothing watched the timer; no liveness check, no alert on dispatch latency.
+- Not the cause, and say why: not the 16 Oct deploy, not the network, not CPU or database load (batch processing busy 5 to 7% of wall time after 20:51, queue depth 0).
+</Scaffold>
+
+<Figure
+  id="fig-race"
+  n={3}
+  height={310}
+  mobile="0 0 660 310"
+  mobileMin={600}
+  label="Gantt chart of one batch dispatched in a single concurrent call. Three Approve taps on the same post each read status pending at time zero and each finish in about a second with a channel post, giving posts 1, 2 and 3. Other users' handlers finish in a few seconds. A moderation handler runs about 37 seconds, and the next batch starts only after it, because the batch waits for its slowest handler."
+  caption="Races and head-of-line blocking in one concurrent batch. Two failures from the same evening drawn in one batch; bar lengths other than the ~37 s handler are illustrative."
+  notes={[
+    { k: 'A', at: [645, 84], y: 84, text: 'Each tap read pending before any wrote approved: three posts.' },
+    { k: 'B', at: [645, 198], y: 198, text: 'One slow handler held every other update in the batch.' },
+  ]}
+>
+  <ConfessBatchRace />
+</Figure>
+
+## The fix
+
+<Scaffold>
+- Remove the batch and the timer entirely: there is nothing left to die. Commits on 21 Oct 2026: 5cd384c0, 98e1b3c1, b8ccbd72, d75164ea, db2c934e.
+- Per-user FIFO lanes (Figure 4): one user's updates stay in order, and one slow handler blocks only its own lane.
+- Atomic claims (claim_decision, claim_pending) so two handlers cannot both act on the same decision.
+- A guard test that fails on any logger.error call with a % string and extra positional arguments.
+- Current code: src/core/updates/update_queue_service.py (346 lines), bounded asyncio.Queue of 1,000.
+- Why removing beat guarding: the batch bought one dedupe lookup per batch, a sub-millisecond indexed SELECT, and cost every update a wait for the next tick.
+</Scaffold>
+
+<Figure
+  id="fig-stall-lanes"
+  n={4}
+  height={270}
+  mobile="0 0 660 270"
+  mobileMin={600}
+  label="The lanes-only design. The webhook route enqueues each update on a queue bounded at 1,000 and returns 200 at once. Workers chain each update onto its user's lane: user A with updates u1, u4 and u7, user B with u2 and u5, an admin with u3 and u6. Each lane runs one update at a time: skip it if its update_id is processed, run the handler, mark it processed. Decisions use claim_decision. A slow handler holds only its own lane."
+  caption="The fix: no batch and no timer; one FIFO lane per user."
+  notes={[
+    { k: 'A', at: [645, 48], y: 48, text: 'An update starts as soon as its lane is free.' },
+    { k: 'B', at: [645, 176], y: 176, text: 'Same user, same lane: repeated taps run in order, not at once.' },
+  ]}
+>
+  <ConfessIntakeLanes mid="ah-ilan-pm" />
+</Figure>
+
+## Before and after
+
+<Table caption="Dispatch wait, webhook receipt to handler start" id="tbl-before-after">
+
+| | Before: 11 Jul to 19 Oct 2026, n = 461k | After: 22 Oct to 10 Dec 2026, n = 401k |
+|---|---|---|
+| p50 | 1,338 ms | 3.7 ms |
+| p95 | 3,615 ms | 6.7 ms |
+
+</Table>
+
+<Figure
+  id="fig-stall-latency"
+  n={5}
+  height={200}
+  mobile="0 0 660 200"
+  mobileMin={600}
+  label="Dot plot of dispatch wait on a log scale from 1 millisecond to 10 seconds. p50 fell from 1,338 milliseconds before to 3.7 milliseconds after. p95 fell from 3,615 milliseconds to 6.7 milliseconds."
+  caption="Dispatch wait before and after the fix, on a log scale."
+  notes={[
+    { k: 'A', at: [645, 78], y: 78, text: 'Median about 360 times lower.' },
+    { k: 'B', at: [645, 122], y: 122, text: 'The old p95 was already 3.6 s on an ordinary day.' },
+  ]}
+>
+  <ConfessDispatchLatency />
+</Figure>
+
+<Scaffold>
+- Since the change: max queue depth 1 (since 10 Nov 2026), 0 dropped updates, 0 dispatch failures.
+- Peak organic load since: 120 updates in a minute, 13,897 in a day (25 Nov 2026).
+</Scaffold>
+
+## The same shape elsewhere
+
+<Scaffold>
+One paragraph at most:
+
+- A background loop dying silently also caused the scheduler stall of 15 Sep 2026 and the loop deaths of 24 to 28 Nov 2026 (93b04e29, 1cb360ec, 6ef3a693, c486cd0e, a0711f4c).
+- The general lesson: supervise long-running loops and check that they are alive.
+</Scaffold>
+
+## What is still missing
+
+<Scaffold>
+- No alert on dispatch latency, queue depth or loop liveness.
+- Telegram is acknowledged before the update is durable, so a kill loses queued updates. A durable intake would not have prevented this stall, but it would have shown it as growing lag and lost nothing.
+</Scaffold>
+
+<Scaffold checklist>
+
+- [ ] Write the prose and delete every scaffold box.
+- [ ] Rewrite the summary and description in the frontmatter in your own words.
+- [ ] Reconcile the two p95 figures: up to 118 s (incident record, 00:00 to 01:12) against 80.9 s (one query for the peak hour).
+- [ ] Explain the gap from 01:12 to 06:05 on 21 Oct, or state it as unknown.
+- [ ] Be precise about what was live: the incident record says prod ran master cc633262, and lanes (bea3f9de, 19 Oct) were on staging. The races describe master.
+- [ ] The incident record calls 20 Oct a record against 152 confessions; the data shows 380 on 1 Dec 2025, and the record says 302 on 20 Oct. Say busiest by updates and by authors.
+- [ ] Rerun any number against a fresh query before publishing.
+- [ ] Tags: SMU Confess and post-mortem (#460).
+- [ ] To publish: remove `unlisted: true` and add the post's hero item.
+
+</Scaffold>
