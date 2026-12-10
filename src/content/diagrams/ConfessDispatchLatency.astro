@@ -1,0 +1,35 @@
+---
+/* SMU Confess: dispatch wait (webhook receipt to handler start) before and after lanes only,
+   p50 and p95, on a log scale. Before: 11 Jul to 19 Oct 2026, n = 461k. After: 22 Oct to 10 Dec 2026, n = 401k. */
+const X0 = 110;
+const DEC = 120;
+const x = (ms: number) => X0 + DEC * Math.log10(ms);
+const rows = [
+  { label: 'p50', y: 78, before: 1338, after: 3.7, b: '1,338 ms', a: '3.7 ms' },
+  { label: 'p95', y: 122, before: 3615, after: 6.7, b: '3,615 ms', a: '6.7 ms' },
+];
+const ticks = [[1, '1 ms'], [10, '10 ms'], [100, '100 ms'], [1000, '1 s'], [10000, '10 s']] as const;
+---
+<circle class="c2" cx="26" cy="16" r="6"/>
+<text class="cl" x="40" y="20">Before: batches, 11 Jul to 19 Oct 2026, n = 461k</text>
+<circle class="c1" cx="26" cy="38" r="6"/>
+<text class="cl" x="40" y="42">After: lanes only, 22 Oct to 10 Dec 2026, n = 401k</text>
+{ticks.map(([v]) => <line class="cg" x1={x(v)} x2={x(v)} y1="58" y2="146" />)}
+{rows.map((r) => (
+  <g>
+    <text class="cv" x="20" y={r.y + 4}>{r.label}</text>
+    <line class="cg" x1={x(r.after)} x2={x(r.before)} y1={r.y} y2={r.y} stroke-width="3" />
+    <circle class="c1" cx={x(r.after)} cy={r.y} r="7" stroke="#FAF9F5" stroke-width="2"><title>{`${r.label} after: ${r.a}`}</title></circle>
+    <circle class="c2" cx={x(r.before)} cy={r.y} r="7" stroke="#FAF9F5" stroke-width="2"><title>{`${r.label} before: ${r.b}`}</title></circle>
+    <text class="cv" x={x(r.after) - 13} y={r.y + 4} text-anchor="end">{r.a}</text>
+    <text class="cv" x={x(r.before) + 13} y={r.y + 4}>{r.b}</text>
+  </g>
+))}
+<line class="cx" x1={X0} x2="600" y1="146" y2="146" />
+{ticks.map(([v, t]) => (
+  <g>
+    <line class="cx" x1={x(v)} x2={x(v)} y1="146" y2="151" />
+    <text class="cl" x={x(v)} y="166" text-anchor="middle">{t}</text>
+  </g>
+))}
+<text class="cl" x={X0} y="186">Dispatch wait, webhook receipt to handler start (log scale)</text>

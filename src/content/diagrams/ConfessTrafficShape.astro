@@ -1,0 +1,29 @@
+---
+/* SMU Confess: updates per minute. Organic rates from webhook_update_* events, 10 Nov to 10 Dec 2026
+   (older rows are pruned); the redelivery peak is the busiest minute of a post-restart backlog drain. */
+const X0 = 240;
+const S = 380 / 350; /* px per update */
+const rows = [
+  { label: 'Median minute', sub: 'active hours', v: 5, c: 'c1', y: 54 },
+  { label: 'p99 minute', sub: '10:00 to 23:59', v: 38, c: 'c1', y: 98 },
+  { label: 'Busiest minute', sub: 'organic', v: 120, c: 'c1', y: 142 },
+  { label: 'Restart redelivery', sub: 'busiest minute', v: 321, c: 'c2', y: 186 },
+];
+---
+<rect class="c1" x="20" y="8" width="12" height="12" rx="2"/>
+<text class="cl" x="40" y="18">Organic traffic</text>
+<rect class="c2" x="170" y="8" width="12" height="12" rx="2"/>
+<text class="cl" x="190" y="18">Telegram redelivering its backlog after a restart</text>
+{[100, 200, 300].map((t) => <line class="cg" x1={X0 + t * S} x2={X0 + t * S} y1="34" y2="206" />)}
+{rows.map((r) => (
+  <g>
+    <text class="cv" x="20" y={r.y}>{r.label}</text>
+    <text class="cl" x="20" y={r.y + 15}>{r.sub}</text>
+    <rect class={r.c} x={X0} y={r.y - 12} width={Math.max(r.v * S, 4)} height="22" rx="2"><title>{`${r.label}, ${r.sub}: ${r.v} updates`}</title></rect>
+    <text class="cv" x={X0 + r.v * S + 8} y={r.y + 4}>{r.v}</text>
+  </g>
+))}
+<line class="cx" x1={X0} x2={X0} y1="34" y2="206" />
+<line class="cx" x1={X0} x2="630" y1="206" y2="206" />
+{[0, 100, 200, 300].map((t) => <text class="cl" x={X0 + t * S} y="222" text-anchor="middle">{t}</text>)}
+<text class="cl" x={X0} y="242">Updates per minute</text>

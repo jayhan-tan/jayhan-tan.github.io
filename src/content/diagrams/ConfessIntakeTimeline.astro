@@ -1,0 +1,40 @@
+---
+/* SMU Confess: the four update intake designs in 2026 and the incidents between them.
+   x = 150 + day-of-year x 1.4 (1 Jan = 0, 10 Dec = 343). */
+const x = (day: number) => 150 + day * 1.4;
+const months = [['Jan', 0], ['Feb', 31], ['Mar', 59], ['Apr', 90], ['May', 120], ['Jun', 151], ['Jul', 181], ['Aug', 212], ['Sep', 243], ['Oct', 273], ['Nov', 304], ['Dec', 334]] as const;
+const rows = [
+  { n: '1 Synchronous', from: 0, to: 76, y: 40, title: 'Synchronous webhook, until 18 Mar 2026' },
+  { n: '2 Queue + batch', from: 76, to: 293, y: 80, title: 'Acknowledge, queue and batch, 18 Mar to 21 Oct 2026' },
+  { n: '3 Lanes on batch', from: 291, to: 293, y: 120, title: 'Per-user lanes on top of the batches, 19 to 21 Oct 2026 (commit bea3f9de)' },
+  { n: '4 Lanes only', from: 293, to: 343, y: 160, title: 'Lanes only, from 21 Oct 2026' },
+];
+const incidents = [
+  { day: 76, label: '18 Mar', what: 'redelivery loop', y: 222, anchor: 'start' },
+  { day: 203, label: '23 Jul', what: 'poll triple-post', y: 222, anchor: 'middle' },
+  { day: 292, label: '20 Oct', what: 'queue stall', y: 252, anchor: 'end' },
+];
+---
+{rows.map((r) => (
+  <g>
+    <text class="cv" x="0" y={r.y + 4}>{r.n}</text>
+    <line class="cg" x1="150" x2="630" y1={r.y} y2={r.y} />
+    <rect class={r.n.startsWith('4') ? 'c1' : 'c2'} x={x(r.from)} y={r.y - 9} width={Math.max(x(r.to) - x(r.from), 5)} height="18" rx="2"><title>{r.title}</title></rect>
+  </g>
+))}
+<path class="dl" d="M150 31l-8 9 8 9" />
+{incidents.map((i) => (
+  <g>
+    <line class="dl" stroke-dasharray="3 3" x1={x(i.day)} x2={x(i.day)} y1="22" y2={i.y - 14} />
+    <text class="cv" x={x(i.day)} y={i.y} text-anchor={i.anchor}>{i.label}</text>
+    <text class="cl" x={x(i.day)} y={i.y + 14} text-anchor={i.anchor}>{i.what}</text>
+  </g>
+))}
+<line class="cx" x1="150" x2="630" y1="186" y2="186" />
+{months.map(([m, d]) => (
+  <g>
+    <line class="cx" x1={x(d)} x2={x(d)} y1="186" y2="191" />
+    {['Jan', 'Apr', 'Jul', 'Oct'].includes(m) && <text class="cl" x={x(d)} y="203" text-anchor="middle">{m}</text>}
+  </g>
+))}
+<text class="cl" x="630" y="203" text-anchor="end">10 Dec</text>

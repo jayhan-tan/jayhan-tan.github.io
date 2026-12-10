@@ -1,0 +1,286 @@
+---
+title: Four intake designs in eight months, and the incident behind each
+date: 2026-12-10
+summary: How SMU Confess's Telegram update intake went from a synchronous webhook to per-user ordered lanes, and the failure that forced each step.
+project: smu-confess
+type: architecture decision
+description: SMU Confess's Telegram update intake, from a synchronous webhook to per-user lanes, with the redelivery loop, races and stall behind each change and the dispatch latency before and after.
+unlisted: true
+---
+import ConfessRedeliveryLoop from '../diagrams/ConfessRedeliveryLoop.astro';
+import ConfessIntakeSync from '../diagrams/ConfessIntakeSync.astro';
+import ConfessIntakeTimeline from '../diagrams/ConfessIntakeTimeline.astro';
+import ConfessIntakeBatch from '../diagrams/ConfessIntakeBatch.astro';
+import ConfessIntakeLanes from '../diagrams/ConfessIntakeLanes.astro';
+import ConfessDispatchLatency from '../diagrams/ConfessDispatchLatency.astro';
+import ConfessTrafficShape from '../diagrams/ConfessTrafficShape.astro';
+
+<Scaffold>
+Opening, two or three sentences:
+
+- SMU Confess: an anonymous Telegram channel, about 7,500 subscribers, 1,000+ submissions a week, one process on a Raspberry Pi with SQLite (WAL).
+- Every tap, message, vote and reaction reaches it as one Telegram update through one webhook.
+- That intake has had four designs in eight months. Each change was forced by a failure; this piece is what each failure taught.
+- Throughput is modest (median 5 updates a minute, peak 120). The story is bursts, ordering and correctness, not volume.
+</Scaffold>
+
+## The redelivery loop
+
+<Scaffold>
+- 18 Mar 2026, 08:03 to 09:01 SGT: the admin dashboard link was generated 24 times in 58 minutes. Normal is 0 to 3 a day; 109 in the system's whole life.
+- The gaps between attempts grew: Telegram's retry backoff, not a person re-tapping (Figure 1).
+- It survived restarts at 08:37 and 08:42, resuming at about 60 s gaps after each.
+- At 08:27 a plain sendMessage timed out after 300 s: the Pi was starved of resources.
+- Throughput fell to 1 to 2 analytics events a minute during the loop. After the 09:01 restart: 21, 12, 12, 12 a minute as Telegram delivered held-back updates.
+</Scaffold>
+
+<Figure
+  id="fig-redelivery"
+  n={1}
+  height={460}
+  mobile="0 0 660 460"
+  mobileMin={600}
+  label="Sequence of the 18 March 2026 redelivery loop. Telegram sends a /dashboard update to the webhook route, which reads every analytics row from SQLite, at least 309 thousand rows and 39 MB of JSON. With no 200 after about 60 seconds, Telegram sends the same update again, which starts a second full read while the first still runs. Below, a bar chart of the 11 gaps between successive attempts, in seconds: 62, 60, 63, 68, 77, 91, 125, 140, 149, 156 and 159."
+  caption="The /dashboard redelivery loop, 18 Mar 2026, 08:03 to 09:01 SGT. Gaps are between successive admin_dashboard_link_generated events."
+  notes={[
+    { k: 'A', at: [645, 82], y: 82, text: 'Each build loaded every analytics_events row with no WHERE clause.' },
+    { k: 'B', at: [645, 146], y: 146, text: 'Telegram resends after its ~60 s timeout; the earlier builds are still running.' },
+    { k: 'C', at: [645, 330], y: 330, text: 'The gaps lengthen with each retry: Telegram backing off, not a person tapping again.' },
+  ]}
+>
+  <ConfessRedeliveryLoop />
+</Figure>
+
+## Design 1: a synchronous webhook
+
+<Scaffold>
+- Design 1 (Figure 2): the webhook awaited process_new_updates before returning 200 (code at 22a6347a^).
+- /dashboard loaded every analytics_events row into Python objects with no WHERE clause. The table held at least 309k rows and 39 MB of JSON by then. Commits 7f3574d0 and a785672e (26 Feb 2026) had added more passes over that data.
+- Once a build passed Telegram's webhook timeout (about 60 s), Telegram resent the update and started another full build while the earlier ones still ran.
+- Memory: inferred, not measured. Estimate 0.3 to 0.6 GB per concurrent build. Word it as resource starvation unless the Pi's RAM and OOM evidence are found.
+</Scaffold>
+
+<Figure
+  id="fig-sync"
+  n={2}
+  height={180}
+  mobile="0 0 660 180"
+  mobileMin={600}
+  label="Design 1, the synchronous webhook. Telegram posts one update to the webhook route, which awaits the handlers, for example a dashboard build. The 200 OK goes back only once the handlers finish. With no 200 within about 60 seconds, Telegram resends the update."
+  caption="Design 1, until 18 Mar 2026: the handlers run inside Telegram's HTTP request."
+  notes={[
+    { k: 'A', at: [645, 48], y: 48, text: 'A slow handler holds the request, and the request decides whether Telegram resends.' },
+    { k: 'B', at: [645, 150], y: 150, text: 'Each resend is a new run of the same handler.' },
+  ]}
+>
+  <ConfessIntakeSync />
+</Figure>
+
+## The fix: acknowledge first
+
+<Scaffold>
+- Commits between 09:45 and 09:49: ec56458a and 22a6347a (queue, then acknowledge immediately), ba85b3ca and 5cd97885 (update_id dedupe), 169a630a (queue depth telemetry).
+- Live between 19 and 20 Mar 2026; the first dedupe events are on 20 Mar.
+- Dedupe has caught 99 Telegram redeliveries since: 0.008% of updates.
+- Possible earlier precursors, unconfirmed: 6 dashboard links at a steady 32 to 36 s on 15 Feb 2026, 18:22 to 18:25, and 6 at 17 to 23 s on 3 Dec 2025. Neither shows a growing backoff; they may be manual re-taps.
+</Scaffold>
+
+## Four designs in eight months
+
+<Scaffold>
+- One paragraph: the timeline below, and the claim the rest of the piece supports: each step was reactive, and each failure exposed the next weakness.
+</Scaffold>
+
+<Figure
+  id="fig-timeline"
+  n={3}
+  height={270}
+  mobile="0 0 660 270"
+  mobileMin={600}
+  label="Timeline of 2026 showing the four intake designs as bars: synchronous webhook until 18 March; acknowledge, queue and batch from 18 March to 21 October; per-user lanes on top of the batches from 19 to 21 October; lanes only from 21 October. Dashed lines mark the incidents: the redelivery loop on 18 March, the poll triple-post on 23 July and the queue stall on 20 October."
+  caption="The four intake designs in 2026 and the incident before each change. The current design is in blue."
+  notes={[
+    { k: 'A', at: [645, 40], y: 40, text: 'Handlers inside the HTTP request.' },
+    { k: 'B', at: [645, 80], y: 80, text: 'Every update waits for a 2 s tick or a 50-update batch.' },
+    { k: 'C', at: [645, 120], y: 120, text: 'Lanes and claim_decision, commit bea3f9de.' },
+    { k: 'D', at: [645, 160], y: 160, text: 'No batch and no timer.' },
+  ]}
+>
+  <ConfessIntakeTimeline />
+</Figure>
+
+<Table caption="The four designs and what forced the next" id="tbl-spine">
+
+| Design | Period | What forced the next step |
+|---|---|---|
+| Synchronous webhook: handlers run inside the HTTP request, 200 returned after | Until 18 Mar 2026 | The redelivery loop |
+| Acknowledge at once, queue, process in batches (every 2 s or at 50 updates), dedupe by update_id | 18 Mar to 21 Oct 2026 | Every update waited for a batch tick; concurrent batches raced; the 20 Oct stall |
+| Per-user lanes on top of the batches, plus atomic claim_decision (bea3f9de) | 19 to 21 Oct 2026 | The flush timer died the next day |
+| Lanes only: no batch, no timer | From 21 Oct 2026 | Current design |
+
+</Table>
+
+## Design 2: acknowledge, queue, batch
+
+<Scaffold>
+- What the queue fixed: Telegram gets its 200 at once, so a slow handler no longer decides whether an update is resent; dedupe by update_id absorbs the resends that still come.
+- What the batch cost: every update waited for the next tick. Dispatch wait (webhook receipt to handler start) p50 1,338 ms, p95 3,615 ms, 11 Jul to 19 Oct 2026, n = 461k.
+- What the batch bought: one dedupe lookup per batch instead of one per update, a single indexed SELECT on a local file. Negligible.
+- The concurrency it introduced: a batch went to the handlers in one concurrent call, so updates for the same user or the same post raced. The poll triple-post on 23 Jul 2026 (fix 615ee189; its message says it began after the queue went in) and the races in the 19 Oct QA pass (bug 5).
+</Scaffold>
+
+<Figure
+  id="fig-batch"
+  n={4}
+  height={190}
+  mobile="0 0 660 190"
+  mobileMin={600}
+  label="Design 2. Telegram posts an update to the webhook route, which enqueues it and returns 200 at once. The queue feeds a batch that flushes every 2 seconds or at 50 updates. The batch is deduplicated by update_id and dispatched in one process_new_updates call, so its handlers run all at once with no order."
+  caption="Design 2, 18 Mar to 21 Oct 2026: acknowledge at once, queue, batch."
+  notes={[
+    { k: 'A', at: [645, 48], y: 48, text: 'An update waits for the next 2 s tick, or for 50 to arrive.' },
+    { k: 'B', at: [645, 148], y: 148, text: 'Updates for one user or one post run at the same time.' },
+  ]}
+>
+  <ConfessIntakeBatch />
+</Figure>
+
+## Design 3: lanes on the batches, and the stall
+
+<Scaffold>
+- 19 Oct 2026, commit bea3f9de: per-user FIFO lanes and atomic claim_decision, added after the QA pass. The batch and its 2 s flush timer stayed.
+- One paragraph on the stall, then the link: on 20 Oct, the busiest day on record, a logging bug killed the flush timer and every update waited for 50 more to arrive. The full account is in [the post-mortem of the 20 October update queue stall](/writing/update-queue-stall-2026-10-20/).
+- The lesson that leads to design 4: the batch was the part that could die, and it bought almost nothing.
+</Scaffold>
+
+<Figure
+  id="fig-lanes-on-batch"
+  n={5}
+  height={190}
+  mobile="0 0 660 190"
+  mobileMin={600}
+  label="Design 3. As design 2, the webhook route enqueues each update and returns 200 at once, and the queue feeds a batch that flushes every 2 seconds or at 50 updates, deduplicated by update_id. The batch now feeds per-user lanes with atomic claim_decision, so one user's handlers run in order."
+  caption="Design 3, 19 to 21 Oct 2026: lanes and atomic claims on top of the batch."
+  notes={[
+    { k: 'A', at: [645, 48], y: 48, text: 'The 2 s flush timer still decides when anything runs.' },
+    { k: 'B', at: [645, 148], y: 148, text: 'Lanes order one user\'s updates; claim_decision lets only one tap move a post out of pending.' },
+  ]}
+>
+  <ConfessIntakeBatch lanes />
+</Figure>
+
+## Design 4: lanes only
+
+<Scaffold>
+- 21 Oct 2026 commits: 5cd384c0, 98e1b3c1, b8ccbd72, d75164ea, db2c934e.
+- The design today (src/core/updates/update_queue_service.py, 346 lines): a bounded asyncio.Queue of 1,000; each update goes straight onto its user's FIFO lane; the lane checks update_id, runs the handler and marks it processed; moderation decisions take atomic claims.
+- A redelivery of the same update_id lands on the same lane behind the original, so it is always seen as processed. The batch could not guarantee that.
+- Dispatch wait after: p50 3.7 ms, p95 6.7 ms, 22 Oct to 10 Dec 2026, n = 401k. About 360 times lower on the median (Figure 7).
+- Max queue depth 1 since 10 Nov 2026; webhook_update_dropped has never fired.
+</Scaffold>
+
+<Figure
+  id="fig-lanes"
+  n={6}
+  height={270}
+  mobile="0 0 660 270"
+  mobileMin={600}
+  label="Design 4. The webhook route enqueues each update on a queue bounded at 1,000 and returns 200 at once. Workers chain each update onto its user's lane: user A with updates u1, u4 and u7, user B with u2 and u5, an admin with u3 and u6. Each lane runs one update at a time: skip it if its update_id is processed, run the handler, mark it processed. Decisions use claim_decision. A slow handler holds only its own lane."
+  caption="Design 4, from 21 Oct 2026: no batch and no timer; one FIFO lane per user."
+  notes={[
+    { k: 'A', at: [645, 48], y: 48, text: 'Nothing waits for a tick: an update starts as soon as its lane is free.' },
+    { k: 'B', at: [645, 176], y: 176, text: 'Dedupe and mark-processed run inside the lane, in order.' },
+  ]}
+>
+  <ConfessIntakeLanes />
+</Figure>
+
+<Figure
+  id="fig-latency"
+  n={7}
+  height={200}
+  mobile="0 0 660 200"
+  mobileMin={600}
+  label="Dot plot of dispatch wait on a log scale from 1 millisecond to 10 seconds. p50 fell from 1,338 milliseconds before, with batches, to 3.7 milliseconds after, with lanes only. p95 fell from 3,615 milliseconds to 6.7 milliseconds."
+  caption="Dispatch wait, webhook receipt to handler start, before and after lanes only. Before: 11 Jul to 19 Oct 2026, n = 461k. After: 22 Oct to 10 Dec 2026, n = 401k."
+  notes={[
+    { k: 'A', at: [645, 78], y: 78, text: 'Median about 360 times lower.' },
+    { k: 'B', at: [645, 122], y: 122, text: 'p95 3,615 ms to 6.7 ms.' },
+  ]}
+>
+  <ConfessDispatchLatency />
+</Figure>
+
+## The load it carries
+
+<Scaffold>
+- Absolute load is modest: the busiest minute is 2 updates a second. Say so.
+- What makes it hard is shape: the busiest minute is 24 times the median minute, and a restart releases a backlog at 2.7 times the organic peak (Figure 8).
+- 87% of traffic is channel engagement that only writes to the database (see the traffic mix table), so a slow write path, not slow replies, is the main risk.
+</Scaffold>
+
+<Figure
+  id="fig-traffic"
+  n={8}
+  height={250}
+  mobile="0 0 660 250"
+  mobileMin={600}
+  label="Horizontal bar chart of updates per minute. Median minute in active hours: 5. p99 minute between 10:00 and 23:59: 38. Busiest organic minute: 120. Busiest minute of Telegram redelivering its backlog after a restart: 321."
+  caption="Updates per minute. Organic rates cover 10 Nov to 10 Dec 2026 (webhook events are pruned after 30 days); the redelivery peak is the busiest minute of a post-restart backlog drain."
+  notes={[
+    { k: 'A', at: [645, 142], y: 142, text: 'The busiest minute is 24 times the median.' },
+    { k: 'B', at: [645, 186], y: 186, text: '2.7 times the organic peak; dedupe absorbed all of it.' },
+  ]}
+>
+  <ConfessTrafficShape />
+</Figure>
+
+<Table caption="Load, 20 Mar to 10 Dec 2026" id="tbl-load">
+
+| Measure | Value | Window |
+|---|---|---|
+| Telegram updates processed | About 1.24M | 20 Mar to 10 Dec 2026 |
+| Updates per day, median | 8,418 | 11 Nov to 9 Dec 2026 |
+| Updates per day, highest | 13,897 | 25 Nov 2026 |
+| Monthly median per day | 2,485 to 7,763 | July to November 2026 |
+| Busiest minute; median minute | 120; 5 | 10 Nov to 10 Dec 2026, active hours |
+| Busiest second | 14 | 10 Nov to 10 Dec 2026 |
+| Confessions published | 37,129 | All time |
+| Submissions a week | 841 to 1,546, mean about 1,095 | Last 8 full weeks |
+
+</Table>
+
+<Table caption="Traffic mix by update type" id="tbl-mix">
+
+| Update type | Share | Writes only to the database |
+|---|---|---|
+| Poll votes | 41.3% | Yes |
+| Channel posts | 26.5% | Yes |
+| Reaction counts | 19.8% | Yes |
+| Direct user messages | 11.2% | No |
+
+</Table>
+
+## What the design still does not do
+
+<Scaffold>
+- Telegram gets its 200 before the update is stored durably. An update acknowledged but still queued or running is lost on SIGKILL, an OOM kill or a power cut, and such losses are not logged.
+- The process has restarted 34 times since August 2026, plus nightly deploys.
+- In-flight lane tasks are unbounded once updates leave the queue.
+- Every update takes the global database lock at least twice just for dedupe.
+- Close: these are the requirements for the next design (the Go intake work).
+</Scaffold>
+
+<Scaffold checklist>
+
+- [ ] Write the prose and delete every scaffold box.
+- [ ] Rewrite the summary and description in the frontmatter in your own words.
+- [ ] Pi RAM: find it and any OOM evidence for 18 Mar, or call the spike resource starvation (the 0.3 to 0.6 GB per build is an estimate).
+- [ ] /dashboard still loads the whole table (now at least 3.6M rows) and has not run since 21 Aug 2026. Fix it or say it is retired.
+- [ ] Design 3: the incident record says prod ran master cc633262 during the stall and the lanes (bea3f9de) were on staging. Confirm what was live on 20 Oct before Figure 3 and Table 1 say lanes ran on prod.
+- [ ] Recheck the subscriber count (the project page says about 7,000).
+- [ ] Rerun any number older than the publish date against a fresh query.
+- [ ] Tags: SMU Confess and architecture decision (#460).
+- [ ] To publish: remove `unlisted: true` and add the post's hero item.
+
+</Scaffold>

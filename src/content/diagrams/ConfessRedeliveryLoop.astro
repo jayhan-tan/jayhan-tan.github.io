@@ -1,0 +1,42 @@
+---
+/* SMU Confess, 18 Mar 2026: the /dashboard redelivery loop. Top: the sequence. Bottom: seconds
+   between successive attempts (admin_dashboard_link_generated), which grow like Telegram's retry backoff. */
+const gaps = [62, 60, 63, 68, 77, 91, 125, 140, 149, 156, 159];
+const BASE = 430;
+const H = 0.8; /* px per second */
+const bx = (i: number) => 92 + i * 48;
+---
+<defs><marker id="ah-redel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<text class="dt" x="90" y="22">Telegram</text>
+<text class="dt" x="330" y="22">Webhook route</text>
+<text class="dt" x="560" y="22">SQLite</text>
+<path class="dl" stroke-dasharray="2 4" d="M90 32V228M330 32V228M560 32V228"/>
+<rect class="dn dn-r" x="322" y="62" width="16" height="150"/>
+<rect class="dn dn-b" x="340" y="146" width="16" height="70"/>
+<path class="dl" d="M90 62H320" marker-end="url(#ah-redel)"/>
+<text class="ds" x="205" y="55">update: /dashboard</text>
+<path class="dl" d="M338 82H558" marker-end="url(#ah-redel)"/>
+<text class="ds" x="448" y="75">read every analytics row</text>
+<path class="dl" d="M558 104H340" stroke-dasharray="4 4" marker-end="url(#ah-redel)"/>
+<text class="ds" x="448" y="120">309k+ rows, 39 MB of JSON</text>
+<text class="ds" x="205" y="108">no 200 after ~60 s</text>
+<path class="dl" d="M90 146H338" marker-end="url(#ah-redel)"/>
+<text class="ds" x="205" y="139">the same update again</text>
+<path class="dl" d="M356 166H558" marker-end="url(#ah-redel)"/>
+<text class="ds" x="457" y="159">a second full read</text>
+<text class="ds" x="205" y="196">and again, with a longer gap</text>
+<path class="dl" stroke-dasharray="4 4" d="M90 204H320"/>
+
+<line class="cg" x1="80" x2="630" y1={BASE - 60 * H} y2={BASE - 60 * H} />
+<line class="cg" x1="80" x2="630" y1={BASE - 120 * H} y2={BASE - 120 * H} />
+<text class="cl" x="72" y={BASE - 60 * H + 4} text-anchor="end">60 s</text>
+<text class="cl" x="72" y={BASE - 120 * H + 4} text-anchor="end">120 s</text>
+<text class="cl" x="72" y={BASE + 4} text-anchor="end">0</text>
+{gaps.map((g, i) => (
+  <g>
+    <rect class="c2" x={bx(i)} y={BASE - g * H} width="36" height={g * H} rx="2"><title>{`Gap ${i + 1}: ${g} s`}</title></rect>
+    <text class="cv" x={bx(i) + 18} y={BASE - g * H - 6} text-anchor="middle">{g}</text>
+  </g>
+))}
+<line class="cx" x1="80" x2="630" y1={BASE} y2={BASE} />
+<text class="cl" x="92" y={BASE + 18}>Seconds between successive attempts, 08:03 to 09:01, in order</text>

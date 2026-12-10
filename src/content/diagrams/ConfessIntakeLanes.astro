@@ -1,0 +1,49 @@
+---
+/* SMU Confess intake, design 4: no batch and no timer. Each update goes straight onto its
+   user's FIFO lane, which dedupes, handles and marks it processed in order. */
+interface Props { mid?: string }
+const { mid = 'ah-ilan' } = Astro.props;
+const lanes = [
+  { who: 'User A', items: ['u1', 'u4', 'u7'], y: 130 },
+  { who: 'User B', items: ['u2', 'u5'], y: 176, slow: true },
+  { who: 'Admin', items: ['u3', 'u6'], y: 222 },
+];
+---
+<defs><marker id={mid} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l8 4-8 4z" fill="#141413"/></marker></defs>
+<rect class="dn" x="20" y="20" width="120" height="56" rx="3"/>
+<text class="dt" x="80" y="44">Telegram</text>
+<text class="ds" x="80" y="62">POST one update</text>
+<path class="dl" d="M140 48H178" marker-end={`url(#${mid})`}/>
+<rect class="dn" x="180" y="20" width="140" height="56" rx="3"/>
+<text class="dt" x="250" y="44">Webhook route</text>
+<text class="ds" x="250" y="62">enqueue, 200 at once</text>
+<path class="dl" d="M320 48H358" marker-end={`url(#${mid})`}/>
+<rect class="dn" x="360" y="20" width="120" height="56" rx="3"/>
+<text class="dt" x="420" y="44">Queue</text>
+<text class="ds" x="420" y="62">bounded at 1,000</text>
+<path class="dl" d="M480 48H508" marker-end={`url(#${mid})`}/>
+<rect class="dn" x="510" y="20" width="120" height="56" rx="3"/>
+<text class="dt" x="570" y="44">Workers</text>
+<text class="ds" x="570" y="62">chain onto a lane</text>
+<path class="dl" d="M570 76V96H80V114" />
+{lanes.map((l) => (
+  <g>
+    <text class="cv" x="20" y={l.y + 4}>{l.who}</text>
+    <path class="dl" d={`M80 ${l.y}H96`} marker-end={`url(#${mid})`} />
+    {l.items.map((it, i) => (
+      <g>
+        <rect class={`dn${l.slow && i === 0 ? ' dn-r' : ''}`} x={100 + i * 56} y={l.y - 14} width="48" height="28" rx="3" />
+        <text class="ds" x={124 + i * 56} y={l.y + 4}>{it}</text>
+      </g>
+    ))}
+    <path class="dl" d={`M${100 + l.items.length * 56 - 4} ${l.y}H${348}`} marker-end={`url(#${mid})`} />
+  </g>
+))}
+<path class="dl" d="M80 114V222" />
+<rect class="dn dn-a" x="350" y="114" width="280" height="124" rx="3"/>
+<text class="dt" x="490" y="140">Per lane, one at a time</text>
+<text class="ds" x="490" y="166">1 skip if update_id processed</text>
+<text class="ds" x="490" y="186">2 run the handler</text>
+<text class="ds" x="490" y="206">3 mark update_id processed</text>
+<text class="ds" x="490" y="226">decisions: claim_decision</text>
+<text class="cl" x="20" y="262">u1 to u7 arrive in that order. A slow handler (shaded) holds only its lane.</text>
