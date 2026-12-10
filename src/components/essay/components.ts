@@ -4,5 +4,6 @@ import Note from './Note.astro';
 import Ref from './Ref.astro';
 import Figure from './Figure.astro';
 import Table from './Table.astro';
+import Link from './Link.astro';
 
-export const essayComponents = { Block, Note, Ref, Figure, Table };
+export const essayComponents = { Block, Note, Ref, Figure, Table, a: Link };

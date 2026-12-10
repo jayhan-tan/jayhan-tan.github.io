@@ -1,0 +1,11 @@
+---
+/* Every link in project pages and posts. A link to a draft post renders as plain text in the
+   built site, where the draft has no page; it becomes a link again when the post is published. */
+import { getCollection } from 'astro:content';
+
+const { href, ...rest } = Astro.props;
+const slug = typeof href === 'string' ? href.match(/^\/writing\/([^/#?]+)\/?(?:[#?].*)?$/)?.[1] : undefined;
+const drafts = import.meta.env.DEV || !slug ? [] : await getCollection('writing', (p) => p.data.draft);
+const toDraft = drafts.some((p) => p.id === slug);
+---
+{toDraft ? <span {...rest}><slot /></span> : <a href={href} {...rest}><slot /></a>}
