@@ -40,14 +40,14 @@
     '<rect x="54" y="229.500" width="16" height="2.400" rx="1.200" fill="#A39F95"/>' +
     '</g>';
 
-  /* single-dose grinder: black cylinder leaning back on a flat base, silver collar and dial ring, bellows with a wooden lid, chute over a clear dosing cup */
+  /* single-dose grinder: black cylinder leaning forwards on a flat base, silver collar and dial ring, bellows with a wooden lid, chute over a clear dosing cup */
   var GRINDER =
     '<g class="' + C + '__obj" style="--d:140ms">' +
     '<rect x="116" y="229" width="50" height="7" rx="3.500" fill="#1E1C1A"/>' +
     '<path d="M150 226.500h17" stroke="#1E1C1A" stroke-width="2.600" stroke-linecap="round"/>' +
     '<path d="M153.500 207h12l-1.400 16.500a2 2 0 0 1-2 1.800h-5.200a2 2 0 0 1-2-1.800z" fill="#FAF9F5" fill-opacity=".8" stroke="#A39F95"/>' +
     '<path d="M154.500 218h10l-.5 5.500a1.500 1.500 0 0 1-1.500 1.300h-6a1.500 1.500 0 0 1-1.500-1.300z" fill="#6B3A1F"/>' +
-    '<g transform="rotate(-6 139 229)">' +
+    '<g transform="translate(-2 0) rotate(6 139 229)">' +
     '<path d="M151 186l11 3.500-2 12.500h-9z" fill="#1E1C1A"/>' +
     '<path d="M126 177h26v50a3 3 0 0 1-3 3h-20a3 3 0 0 1-3-3z" fill="#2A2624"/>' +
     '<path d="M130 182v40" stroke="#4A4541" stroke-width="3" stroke-linecap="round"/>' +
