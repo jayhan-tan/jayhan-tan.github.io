@@ -30,9 +30,16 @@ export function randomPace() {
   return 0.95 + Math.random() * 0.1;
 }
 
+/* Espresso out per gram of coffee in, to one decimal place. It is worked out from the weight as the scale shows it,
+   so the three figures on screen always agree. */
+export function ratioOf(weight) {
+  const shown = Math.round(weight * 10) / 10;
+  return Math.round((shown / DOSE) * 10) / 10;
+}
+
 /* Grade a stopped shot. The band is chosen from the ratio as displayed, so the words always match the figure. */
 export function grade(weight, seconds, bands, overflow) {
-  const ratio = Math.round((weight / DOSE) * 10) / 10;
+  const ratio = ratioOf(weight);
   const band = weight >= GLASS_FULL ? overflow : bands.find((b) => ratio <= b.max) || bands[bands.length - 1];
   return {
     weight: weight.toFixed(1),

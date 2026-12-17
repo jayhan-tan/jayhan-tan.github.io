@@ -1,5 +1,5 @@
 /* The coffee bar dialog. Loaded with its script the first time the dialog opens. */
-.cb{margin:auto;padding:0;border:1px solid var(--ink);background:var(--cream);color:var(--ink);width:min(1040px,calc(100vw - 48px));height:min(684px,calc(100dvh - 48px));max-width:none;max-height:none;overflow:hidden}
+.cb{--cb-h:min(712px,calc(100dvh - 48px));margin:auto;padding:0;border:1px solid var(--ink);background:var(--cream);color:var(--ink);width:min(1040px,calc(100vw - 48px));height:var(--cb-h);max-width:none;max-height:none;overflow:hidden}
 .cb[open]{display:flex;animation:cb-open .2s ease-out}
 .cb::backdrop{background:rgba(20,20,19,.52);animation:cb-fade .2s ease-out}
 @keyframes cb-open{from{opacity:0;transform:translateY(8px)}}
@@ -17,8 +17,9 @@
 .cb-close:hover{border-color:var(--ink);background:var(--beige)}
 .cb-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
-/* one step on show: the plate and its caption on the left, the words on the right */
-.cb-body{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start;gap:clamp(22px,3.2vw,44px);padding:clamp(18px,2.8vw,32px) clamp(18px,3vw,36px);transition:opacity .22s ease-out}
+/* one step on show: the plate and its caption on the left, the words on the right. On a short window the plate
+   narrows so that it and its caption still fit the height: 272px is the header, the action bar, the padding and the caption. */
+.cb-body{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:min(56.5%,max(280px,calc((var(--cb-h) - 272px)*1.4118))) minmax(0,1fr);align-items:start;gap:clamp(22px,3.2vw,44px);padding:clamp(18px,2.8vw,32px) clamp(18px,3vw,36px);transition:opacity .22s ease-out}
 .cb-body.is-out{opacity:0;transition:opacity .16s ease-in}
 
 .cb-plate{position:relative;aspect-ratio:480/340;background:var(--paper-2);border:1px solid var(--hair-2);overflow:hidden}
@@ -40,6 +41,7 @@
 .cb-fact dd{margin:0;font-size:1.0625rem;line-height:1.45;padding-bottom:12px;border-bottom:1px solid var(--hair-2);text-wrap:pretty}
 
 .cb-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:77px;padding:12px clamp(18px,3vw,36px);border-top:1px solid var(--hair)}
+.cb-actions[hidden]{display:none}
 .cb-actions-main{display:flex;gap:12px;margin-left:auto}
 .cb-link{padding:14px 0;background:none;border:0;font:600 .9375rem/1 var(--sans);color:var(--muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;cursor:pointer}
 .cb-link:hover{color:var(--ink)}
@@ -100,30 +102,72 @@
 .cb-legend i{width:12px;height:12px;border:1px solid var(--hair-2)}
 .cb-legend i.is-ice{background:var(--cream);border-radius:3px;border-color:var(--muted)}
 
-.cb-made{margin:2px 0 4px;font:500 1.3125rem/1.3 var(--serif);text-wrap:balance}
+.cb-made{margin:0 0 -4px;font:500 1.3125rem/1.3 var(--serif);text-wrap:pretty}
 .cb-made.is-pending{color:var(--muted)}
 .cb-made.is-first{color:var(--clay-ink)}
-.cb-tally-title{margin-top:20px;font:700 .75rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cb-made.is-failed{font:500 .9375rem/1.45 var(--sans);color:var(--muted);margin-bottom:0}
+.cb-tally-title{margin-top:16px;font:700 .75rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .cb-tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;list-style:none;padding:0;margin-top:6px;font:500 .9375rem/1.3 var(--sans)}
-.cb-tally li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.cb-tally li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--hair)}
 .cb-tally b{font-weight:600;font-variant-numeric:tabular-nums}
 .cb-tally b:empty::after{content:"\2013";color:var(--muted)}
 .cb-tally .is-mine{font-weight:700}
 .cb-tally .is-mine b{font-weight:700;color:var(--clay-ink)}
 
+/* short windows: first the list of drinks tightens, then the frame, and on a phone held sideways the dialog fills the screen */
+@media (max-height:760px) and (min-width:761px){
+  .cb-drinks{gap:6px;margin-top:12px}
+  .cb-drink{min-height:50px;padding-block:5px}
+}
+@media (max-height:640px) and (min-width:761px){
+  .cb-body{padding-block:20px}
+  .cb-title{font-size:1.75rem;margin:6px 0 8px}
+}
+@media (max-height:520px) and (min-width:761px){
+  .cb{--cb-h:100dvh;width:100vw;border:0}
+  .cb-head{padding-block:6px}
+  .cb-body{grid-template-columns:calc((var(--cb-h) - 202px)*1.4118) minmax(0,1fr);gap:22px;padding:12px 16px}
+  .cb-cap{min-height:48px;padding-top:8px}
+  .cb-title{font-size:1.5rem;margin:4px 0 6px}
+  .cb-info{font-size:1rem;line-height:1.5}
+  .cb-fact{margin-top:12px}
+  .cb-actions{min-height:64px;padding:8px 16px}
+  .cb-actions-main .btn{min-height:48px}
+  .cb-text:has(.cb-grade:not([hidden])) :is(.cb-info,.cb-fact){display:none}
+  .cb-grade{margin-top:8px;padding:10px 14px}
+  [data-view="brew"] .cb-hint{display:none}
+  [data-view="drinks"]{grid-template-columns:minmax(0,1fr)}
+  [data-view="drinks"] .cb-figure{display:none}
+  [data-view="drinks"] .cb-drinks{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 @media (max-width:760px){
   .cb{width:100vw;height:100dvh;border:0}
-  .cb-head{padding-block:8px}
+  .cb-head{padding-block:6px}
   .cb-brand{font-size:1.25rem}
   .cb-progress li{width:14px}
-  .cb-body{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 16px 20px}
-  .cb-cap{min-height:50px;padding-top:10px}
+  .cb-body{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 16px 14px}
+  .cb-cap{min-height:48px;padding-top:8px}
   .cb-hint{font-size:.875rem}
   .cb-readout dd{font-size:1.25rem}
-  .cb-title{margin:6px 0 8px}
-  .cb-fact{margin-top:14px}
-  .cb-actions{min-height:72px;padding:10px 16px}
-  .cb-actions-main .btn{padding-inline:20px}
+  .cb-title{margin:4px 0 6px}
+  .cb-info{font-size:1rem;line-height:1.5}
+  /* a fact is one row: its label, then its value */
+  .cb-fact{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;margin-top:12px}
+  .cb-fact dt,.cb-fact dd{padding-block:9px;border-bottom:1px solid var(--hair-2)}
+  .cb-fact dt{padding-right:16px;align-self:stretch}
+  .cb-fact dd{font-size:1rem}
+  .cb-actions{min-height:64px;padding:8px 16px}
+  /* the main action takes the rest of the row, so Start and Stop are easy to hit with a thumb */
+  .cb-actions-side:empty{display:none}
+  .cb-actions-main{flex:1}
+  .cb-actions-main .btn{flex:1 1 auto;min-height:48px;padding-inline:16px;white-space:nowrap}
+  /* the graded shot takes the place of the instructions, so the scale and the grade stay on one screen */
+  .cb-text:has(.cb-grade:not([hidden])) :is(.cb-info,.cb-fact){display:none}
+  .cb-grade{margin-top:10px}
+  /* the list of drinks carries its own small glasses; the card's glass sits in a shallower plate */
+  [data-view="drinks"] .cb-figure{display:none}
+  [data-view="card"] .cb-plate{aspect-ratio:2/1}
+  [data-view="card"] .cb-art{overflow:visible}
 }
 @media (max-width:400px){
   .cb-actions-main .btn{padding-inline:14px;font-size:.875rem}

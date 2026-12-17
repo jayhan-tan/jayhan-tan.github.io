@@ -53,6 +53,7 @@ function build() {
     cap: dialog.querySelector('.cb-cap'),
     text: dialog.querySelector('.cb-text'),
     ticks: [...dialog.querySelectorAll('.cb-progress li')],
+    foot: dialog.querySelector('.cb-actions'),
     side: dialog.querySelector('.cb-actions-side'),
     main: dialog.querySelector('.cb-actions-main'),
   };
@@ -60,9 +61,14 @@ function build() {
   dialog.addEventListener('close', () => {
     turn++;
   });
-  /* a click on the backdrop lands on the dialog itself */
+  /* A press on the backdrop lands on the dialog itself. The press must start there too: a drag that begins on the
+     drawing and is let go outside the frame also ends in a click on the dialog. */
+  let pressedBackdrop = false;
+  dialog.addEventListener('pointerdown', (event) => {
+    pressedBackdrop = event.target === dialog;
+  });
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog && pressedBackdrop) dialog.close();
   });
   bindPointer();
 }
@@ -78,9 +84,18 @@ function button(label, cls, onClick, icon = '') {
   return node;
 }
 
+/* The action bar. Replacing its buttons drops the focus, so the main button takes it: the whole run can be made
+   from the keyboard without leaving that button. */
 function actions(side, main) {
   el.side.replaceChildren(...side);
   el.main.replaceChildren(...main);
+  el.foot.hidden = !side.length && !main.length;
+  el.main.querySelector('.cb-next')?.focus({ preventScroll: true });
+}
+
+/* Which layout the step uses: a gesture step, the brew, the drink list or the drink card. */
+function layout(view) {
+  el.body.dataset.view = view;
 }
 
 function stepText(index, extra = '') {
@@ -148,6 +163,7 @@ function renderGesture(index) {
   const s = steps[index];
   const mine = turn;
   progress(index);
+  layout('gesture');
   el.plate.innerHTML = SCENE_ART[s.id]();
   el.plate.dataset.gesture = 'true';
   delete el.plate.dataset.brew;
@@ -211,7 +227,10 @@ function renderGesture(index) {
 
 function bindPointer() {
   const plate = el.plate;
-  let active = false;
+  /* A press belongs to the step it began on: `pressed` is that step's gesture, and a press still held when the
+     next step appears does nothing there. */
+  let pressed = null;
+  const live = () => pressed !== null && pressed === gesture && !gesture.done;
   let last = null;
   let travelled = 0;
   let holding = 0;
@@ -223,10 +242,9 @@ function bindPointer() {
     return { x: view.x + ((event.clientX - box.left) * view.width) / box.width, y: view.y + ((event.clientY - box.top) * view.height) / box.height };
   };
   const release = () => {
-    if (!active) return;
-    active = false;
+    if (live() && !gesture.running) gesture.scene.setActive?.(false);
+    pressed = null;
     cancelAnimationFrame(holding);
-    if (gesture && !gesture.done && !gesture.running) gesture.scene.setActive?.(false);
   };
 
   plate.addEventListener('pointerdown', (event) => {
@@ -239,7 +257,7 @@ function bindPointer() {
     event.preventDefault();
     plate.setPointerCapture(event.pointerId);
     plate.classList.add('is-touched');
-    active = true;
+    pressed = gesture;
     travelled = 0;
     last = onStage(event);
     const { scene } = gesture;
@@ -248,7 +266,7 @@ function bindPointer() {
     if (scene.type === 'hold') {
       let before = performance.now();
       const pour = (now) => {
-        if (!active || !gesture || gesture.done) return;
+        if (!live()) return;
         gesture.advance(gesture.p + (now - before) / scene.holdMs);
         before = now;
         holding = requestAnimationFrame(pour);
@@ -258,7 +276,7 @@ function bindPointer() {
   });
 
   plate.addEventListener('pointermove', (event) => {
-    if (!active || !gesture || gesture.done) return;
+    if (!live()) return;
     const now = onStage(event);
     const dx = now.x - last.x;
     const dy = now.y - last.y;
@@ -274,7 +292,7 @@ function bindPointer() {
   });
 
   plate.addEventListener('pointerup', () => {
-    const tapped = active && gesture && !gesture.done && gesture.scene.type === 'tap' && travelled < 14;
+    const tapped = live() && gesture.scene.type === 'tap' && travelled < 14;
     release();
     if (tapped) gesture.run(gesture.scene.runMs);
   });
@@ -290,6 +308,7 @@ function renderBrew() {
   const s = steps[index];
   const mine = turn;
   progress(index);
+  layout('brew');
   el.plate.innerHTML = SCENE_ART.brew();
   delete el.plate.dataset.gesture;
   el.plate.dataset.brew = 'true';
@@ -307,7 +326,7 @@ function renderBrew() {
     readout({
       weight: fill(readoutCopy.grams, { value: weight.toFixed(1) }),
       time: fill(readoutCopy.seconds, { value: Math.round(seconds) }),
-      ratio: fill(readoutCopy.ratioValue, { value: (weight / shot.DOSE).toFixed(1) }),
+      ratio: fill(readoutCopy.ratioValue, { value: shot.ratioOf(weight).toFixed(1) }),
     });
   };
   const clock = () => ((performance.now() - started) / 1000) * shot.CLOCK_SPEED;
@@ -367,7 +386,6 @@ function renderBrew() {
     gradeBox.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
     const onward = button(ui.chooseDrink, 'btn btn-primary cb-next', () => goTo(DRINK), art.ICONS.next);
     actions([button(ui.again, 'cb-link', reset)], [onward]);
-    onward.focus({ preventScroll: true });
   };
 
   toggleBrew = () => {
@@ -380,22 +398,30 @@ function renderBrew() {
 
 /* ---- step nine: the drink and the tally ---- */
 
+/* Each drink's count is read once per page; one that could not be read is tried again the next time the dialog opens. */
 function loadCounts() {
-  drinks.forEach(async (drink) => {
-    counts.set(drink.id, await tally.read(drink.id));
-    paintCounts();
-  });
+  drinks
+    .filter((drink) => typeof counts.get(drink.id) !== 'number')
+    .forEach(async (drink) => {
+      counts.set(drink.id, await tally.read(drink.id));
+      paintCounts();
+    });
 }
 
-function countText(id) {
-  if (!counts.has(id)) return '';
-  const count = counts.get(id);
-  return count === null ? '' : fill(drinkCard.made, { count });
+const known = (id) => typeof counts.get(id) === 'number';
+/* "12 made" on the drink list; the bare figure in the tally table, whose heading says what it counts. */
+function countText(id, bare) {
+  if (!known(id)) return '';
+  return bare ? String(counts.get(id)) : fill(drinkCard.made, { count: counts.get(id) });
 }
 
 function paintCounts() {
   dialog.querySelectorAll('[data-count]').forEach((node) => {
-    node.textContent = countText(node.dataset.count);
+    node.textContent = countText(node.dataset.count, 'bare' in node.dataset);
+  });
+  /* with no count to show, the tally table stays off the card */
+  dialog.querySelectorAll('.cb-tally-block').forEach((node) => {
+    node.hidden = !drinks.some((drink) => known(drink.id));
   });
 }
 
@@ -412,6 +438,7 @@ function legend(drink) {
 
 function renderDrinks() {
   progress(DRINK);
+  layout('drinks');
   delete el.plate.dataset.gesture;
   delete el.plate.dataset.brew;
   toggleBrew = null;
@@ -450,6 +477,7 @@ function renderDrinks() {
 function renderCard(drink) {
   const mine = turn;
   progress(steps.length);
+  layout('card');
   el.plate.innerHTML = art.drinkScene(drink);
   el.cap.innerHTML = legend(drink);
   el.text.innerHTML =
@@ -457,15 +485,16 @@ function renderCard(drink) {
     `<h3 class="cb-title">${esc(drink.name)}</h3>` +
     `<p class="cb-made is-pending">${esc(drinkCard.pending)}</p>` +
     `<dl class="cb-fact"><dt>${esc(drinkCard.ratio)}</dt><dd>${esc(drink.ratio)}</dd><dt>${esc(drinkCard.milk)}</dt><dd>${esc(drink.milk)}</dd></dl>` +
+    '<div class="cb-tally-block">' +
     `<h4 class="cb-tally-title">${esc(drinkCard.tallyTitle)}</h4>` +
     '<ul class="cb-tally">' +
     drinks
-      .map((d) => `<li${d.id === drink.id ? ' class="is-mine"' : ''}><span>${esc(d.name)}</span><b data-count="${d.id}">${esc(countText(d.id))}</b></li>`)
+      .map((d) => `<li${d.id === drink.id ? ' class="is-mine"' : ''}><span>${esc(d.name)}</span><b data-count="${d.id}" data-bare>${esc(countText(d.id, true))}</b></li>`)
       .join('') +
-    '</ul>';
+    '</ul></div>';
+  paintCounts();
   const done = button(ui.done, 'btn btn-primary cb-next', () => dialog.close());
   actions([], [button(ui.another, 'btn btn-secondary', restart, art.ICONS.again), done]);
-  done.focus({ preventScroll: true });
 
   /* the finished drink is counted once, here and nowhere else */
   const made = el.text.querySelector('.cb-made');
@@ -479,7 +508,9 @@ function renderCard(drink) {
       made.classList.toggle('is-first', count === 1);
     })
     .catch(() => {
-      if (mine === turn) made.textContent = drinkCard.failed;
+      if (mine !== turn) return;
+      made.textContent = drinkCard.failed;
+      made.classList.add('is-failed');
     })
     .finally(() => made.classList.remove('is-pending'));
 }

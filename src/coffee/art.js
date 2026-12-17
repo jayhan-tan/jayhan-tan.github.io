@@ -6,6 +6,7 @@ const WIDE = '0 0 480 340';
 const CLOSE = '70 86 340 240.8';
 const NEAR_BASKET = '52 72 360 255';
 const NEAR_TAMPER = '44 58 380 269.2';
+const NEAR_GLASS = '96 118 288 204';
 
 const svg = (inner, view = WIDE) =>
   `<svg class="cb-art" viewBox="${view}" aria-hidden="true" focusable="false">${inner}</svg>`;
@@ -229,8 +230,8 @@ function machine({ glass }) {
         '<path d="M204 214h72l-5 40a12 12 0 0 1-12 12h-38a12 12 0 0 1-12-12z" fill="#FAF9F5" fill-opacity=".82" stroke="#B4AD9A" stroke-width="1.500"/>' +
         '<g class="cb-drips" fill="#6B3A1F"><circle cx="210.600" cy="197" r="2.300"/><circle cx="269.400" cy="197" r="2.300"/></g>' +
         '<g class="cb-streams">' +
-        '<path class="cb-stream" d="M210.600 194.400Q213 226 217 264M269.400 194.400Q267 226 263 264" fill="none" stroke="#6B3A1F" stroke-width="4" stroke-linecap="round"/>' +
-        '<path class="cb-flow" d="M210.600 194.400Q213 226 217 264M269.400 194.400Q267 226 263 264" fill="none" stroke="#B9763F" stroke-width="1.500" stroke-linecap="round" stroke-dasharray="5 11"/>' +
+        '<path class="cb-stream" d="M210.600 194.400Q213 226 217 264M269.400 194.400Q267 226 263 264" fill="none" stroke="#6B3A1F" stroke-width="3" stroke-linecap="round"/>' +
+        '<path class="cb-flow" d="M210.600 194.400Q213 226 217 264M269.400 194.400Q267 226 263 264" fill="none" stroke="#B9763F" stroke-width="1.100" stroke-linecap="round" stroke-dasharray="5 11"/>' +
         '</g>' +
         '<g clip-path="url(#cb-clip-glass)"><g class="cb-liquid" transform="translate(0 52)"><rect x="200" y="216" width="80" height="56" fill="#46271A"/><rect class="cb-crema" x="200" y="216" width="80" height="6" fill="#C58749"/><path d="M200 222c7-2 11 2 18 0s11 2 18 0 11 2 18 0 11 2 18 0 6 1 8 0v3h-80z" fill="#8A5530"/></g></g>' +
         '<path d="M213 222l3.500 34" stroke="#FAF9F5" stroke-opacity=".4" stroke-width="3.500" stroke-linecap="round"/>' +
@@ -309,7 +310,7 @@ function glass(drink, cx, bottom, id) {
 }
 
 export function drinkScene(drink) {
-  return svg(WALL + glass(drink, 240, 300, 'cb-clip-drink'), CLOSE);
+  return svg(WALL + glass(drink, 240, 300, 'cb-clip-drink'), NEAR_GLASS);
 }
 
 /* The same glass, small, for the list of drinks. */
