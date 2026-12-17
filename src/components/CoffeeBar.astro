@@ -1,0 +1,46 @@
+---
+/* The coffee bar: a small entry at the foot of the home page that opens the pull-a-shot dialog.
+   The dialog's script, styles and drawings load only when the button is pressed. */
+import coffee from '../data/coffee.json';
+import { ENTRY_GLYPH } from '../coffee/art.js';
+
+const e = coffee.entry;
+---
+<div class="coffee-entry" id="coffee-bar">
+  <div class="wrap">
+    <div class="row">
+      <span class="glyph" set:html={ENTRY_GLYPH} />
+      <div class="words">
+        <p class="eyebrow">{e.eyebrow}</p>
+        <p class="text">{e.text}</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-coffee-open aria-haspopup="dialog">{e.button} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</div>
+<dialog class="cb" id="coffee-dialog" aria-labelledby="cb-title"></dialog>
+
+<style>
+  /* the button needs the script, so the entry shows only once scripting is known to run */
+  .coffee-entry{display:none;padding-block:clamp(26px,3.4vw,40px)}
+  :global(.js) .coffee-entry{display:block}
+  .row{display:flex;align-items:center;gap:clamp(14px,2vw,24px)}
+  .glyph{flex:none}
+  .words{flex:1;min-width:0}
+  .eyebrow{font:700 .75rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .text{margin-top:2px;font-size:clamp(1.125rem,1.5vw,1.25rem);line-height:1.4;text-wrap:pretty}
+  :global(html:has(#coffee-dialog[open])){overflow:hidden}
+  @media (max-width:640px){
+    .row{flex-wrap:wrap}
+    .btn{width:100%}
+  }
+</style>
+
+<script>
+  const button = document.querySelector('[data-coffee-open]');
+  const dialog = document.getElementById('coffee-dialog');
+  button?.addEventListener('click', async () => {
+    const { open } = await import('../coffee/flow.js');
+    open(dialog);
+  });
+</script>

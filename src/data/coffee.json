@@ -1,0 +1,197 @@
+{
+  "tally": {
+    "baseUrl": "https://abacus.jasoncameron.dev",
+    "namespace": "jayhan-tan-coffee-bar"
+  },
+  "entry": {
+    "eyebrow": "Coffee bar",
+    "text": "Pull an espresso on the home coffee bar: nine steps, under a minute.",
+    "button": "Pull a shot"
+  },
+  "ui": {
+    "title": "Pull a shot",
+    "close": "Close",
+    "stepCount": "Step {n} of {total}",
+    "next": "Next",
+    "skipToBrew": "Skip to the brew",
+    "skipToDrinks": "Skip to the drinks",
+    "start": "Start the shot",
+    "stop": "Stop the shot",
+    "again": "Pull again",
+    "chooseDrink": "Choose a drink",
+    "another": "Pull another shot",
+    "done": "Done"
+  },
+  "readout": {
+    "weight": "Weight",
+    "time": "Time",
+    "ratio": "Ratio",
+    "scale": "Scale",
+    "grams": "{value} g",
+    "seconds": "{value} s",
+    "ratioValue": "1:{value}"
+  },
+  "steps": [
+    {
+      "id": "dose",
+      "title": "Weigh the dose",
+      "info": "The shot starts on the scale. Weighing 18 g of beans to a tenth of a gram keeps the dose the same from one shot to the next, so only the grind changes.",
+      "hint": "Press and hold to pour",
+      "fact": { "label": "Dose", "value": "18.0 g of beans" }
+    },
+    {
+      "id": "grind",
+      "title": "Grind",
+      "info": "The beans go through the DF54, a single-dose grinder. Espresso needs a fine, even grind: the grind size sets how fast water passes through the coffee.",
+      "hint": "Tap the grinder to run it",
+      "fact": { "label": "Grinder", "value": "DF54, 54 mm flat burrs" }
+    },
+    {
+      "id": "portafilter",
+      "title": "Fill the portafilter",
+      "info": "The grounds are turned out of the dosing cup into the basket of the portafilter, the handle that locks into the machine.",
+      "hint": "Drag the dosing cup onto the basket",
+      "fact": { "label": "Basket", "value": "58 mm" }
+    },
+    {
+      "id": "wdt",
+      "title": "Distribute",
+      "info": "Fine needles are stirred through the grounds to break up clumps. An even bed stops the water from finding a quick way through one side of it.",
+      "hint": "Stir the needles through the grounds",
+      "fact": { "label": "Method", "value": "Weiss Distribution Technique (WDT)" }
+    },
+    {
+      "id": "tamp",
+      "title": "Tamp",
+      "info": "A level, firm press turns the loose bed into a compact puck, so the water has to pass through all of it at the same rate.",
+      "hint": "Press and hold to tamp",
+      "fact": { "label": "Press", "value": "Level and firm" }
+    },
+    {
+      "id": "lock",
+      "title": "Lock in",
+      "info": "The portafilter turns into the grouphead until it seals. The E61 group keeps itself hot by circulating water from the boiler through its body.",
+      "hint": "Drag the handle to the right",
+      "fact": { "label": "Machine", "value": "Gemilai CRM3007Z, E61 grouphead" }
+    },
+    {
+      "id": "cup",
+      "title": "Place the cup",
+      "info": "A glass goes on the scale under the spouts, and the scale is zeroed so that it reads only the espresso.",
+      "hint": "Drag the glass onto the scale",
+      "fact": { "label": "Scale", "value": "Tared to 0.0 g" }
+    },
+    {
+      "id": "brew",
+      "title": "Brew",
+      "info": "Lifting the lever starts the shot. The target is twice the dose: 36 g of espresso from 18 g of coffee, in 25 to 30 seconds. The last drops land after the lever comes down, so stop a little early.",
+      "hint": "Tap the lever to start, and again to stop",
+      "fact": { "label": "Target", "value": "36 g out, a ratio of 1:2" }
+    },
+    {
+      "id": "drink",
+      "title": "Choose a drink",
+      "info": "The shot is the base. What goes on top of it decides the drink.",
+      "hint": "",
+      "fact": null
+    }
+  ],
+  "grade": {
+    "line": "{weight} g in {time} s, 1:{ratio}, {verdict}",
+    "skipped": "Shot not pulled",
+    "bands": [
+      { "max": 0.9, "verdict": "barely a sip", "note": "The lever came down before the espresso had started to run." },
+      { "max": 1.4, "verdict": "a ristretto", "note": "A short shot is thick and intense, and can run sharp and sour." },
+      { "max": 1.8, "verdict": "a touch short", "note": "Slightly under the target: syrupy, with more acidity than sweetness." },
+      { "max": 2.1, "verdict": "nicely dialled", "note": "Twice the dose in under half a minute: balanced, sweet and syrupy." },
+      { "max": 2.5, "verdict": "a touch long", "note": "Slightly over the target: lighter in body, with some bitterness coming in." },
+      { "max": 3.5, "verdict": "that's a lungo now", "note": "A long shot thins out and turns bitter as the water keeps extracting." },
+      { "max": 99, "verdict": "well past a lungo", "note": "This much water through one puck leaves the cup thin and bitter." }
+    ],
+    "overflow": { "verdict": "the glass is full", "note": "The shot ran until the glass could take no more." }
+  },
+  "drinkCard": {
+    "ratio": "Ratio",
+    "milk": "Milk",
+    "shot": "Shot",
+    "tallyTitle": "Drinks made",
+    "made": "{count} made",
+    "first": "Congratulations, you made the first {drink}.",
+    "nth": "You made the {ordinal} {drink}.",
+    "pending": "Adding it to the tally",
+    "failed": "Tally unreachable. This drink was not counted.",
+    "layers": {
+      "espresso": "Espresso",
+      "steamedMilk": "Steamed milk",
+      "foam": "Milk foam",
+      "hotWater": "Hot water",
+      "coldWater": "Cold water",
+      "coldMilk": "Cold milk",
+      "aerated": "Aerated coffee",
+      "head": "Foam head",
+      "ice": "Ice"
+    }
+  },
+  "drinks": [
+    {
+      "id": "espresso", "name": "Espresso", "noun": "espresso", "size": "s", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }],
+      "ratio": "1:2 coffee to espresso: 18 g in, 36 g out.",
+      "milk": "None. Served as it is."
+    },
+    {
+      "id": "cortado", "name": "Cortado", "noun": "cortado", "size": "s", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }, { "kind": "steamedMilk", "parts": 1 }, { "kind": "foam", "parts": 0.15 }],
+      "ratio": "1:1 espresso to milk.",
+      "milk": "Steamed with very little air, for a thin, silky layer and no thick foam."
+    },
+    {
+      "id": "piccolo-latte", "name": "Piccolo latte", "noun": "piccolo latte", "size": "s", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }, { "kind": "steamedMilk", "parts": 2 }, { "kind": "foam", "parts": 0.3 }],
+      "ratio": "1:2 espresso to milk, in a small glass.",
+      "milk": "Steamed smooth, with a thin layer of microfoam."
+    },
+    {
+      "id": "flat-white", "name": "Flat white", "noun": "flat white", "size": "m", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }, { "kind": "steamedMilk", "parts": 3 }, { "kind": "foam", "parts": 0.3 }],
+      "ratio": "1:3 espresso to milk.",
+      "milk": "Stretched briefly, for a thin, glossy microfoam about half a centimetre deep."
+    },
+    {
+      "id": "cappuccino", "name": "Cappuccino", "noun": "cappuccino", "size": "m", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }, { "kind": "steamedMilk", "parts": 2 }, { "kind": "foam", "parts": 1.3 }],
+      "ratio": "1:3 espresso to milk, with the top third foam.",
+      "milk": "Stretched for longer to fold in more air, for a cap of foam over a centimetre deep."
+    },
+    {
+      "id": "latte", "name": "Latte", "noun": "latte", "size": "l", "ice": false,
+      "layers": [{ "kind": "espresso", "parts": 1 }, { "kind": "steamedMilk", "parts": 5 }, { "kind": "foam", "parts": 0.5 }],
+      "ratio": "1:5 espresso to milk.",
+      "milk": "Steamed smooth, with about a centimetre of foam on top."
+    },
+    {
+      "id": "long-black", "name": "Long black", "noun": "long black", "size": "m", "ice": false,
+      "layers": [{ "kind": "hotWater", "parts": 3 }, { "kind": "espresso", "parts": 1 }],
+      "ratio": "1:3 espresso to hot water.",
+      "milk": "None. The water goes in first and the shot on top, which keeps the crema."
+    },
+    {
+      "id": "iced-latte", "name": "Iced latte", "noun": "iced latte", "size": "l", "ice": true,
+      "layers": [{ "kind": "coldMilk", "parts": 4 }, { "kind": "espresso", "parts": 1 }],
+      "ratio": "1:4 espresso to cold milk, over ice.",
+      "milk": "Not steamed. Cold milk over ice, with the shot poured on top."
+    },
+    {
+      "id": "iced-americano", "name": "Iced americano", "noun": "iced americano", "size": "l", "ice": true,
+      "layers": [{ "kind": "coldWater", "parts": 4 }, { "kind": "espresso", "parts": 1 }],
+      "ratio": "1:4 espresso to cold water, over ice.",
+      "milk": "None."
+    },
+    {
+      "id": "aerocano", "name": "Aerocano", "noun": "aerocano", "size": "l", "ice": true,
+      "layers": [{ "kind": "aerated", "parts": 4 }, { "kind": "head", "parts": 1.2 }],
+      "ratio": "1:4 espresso to cold water, over ice, then aerated.",
+      "milk": "None. The steam wand whips air into the iced americano, which leaves a foamy head like a stout's."
+    }
+  ]
+}

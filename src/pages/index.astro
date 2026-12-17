@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Anchor from '../components/Anchor.astro';
 import PostList from '../components/PostList.astro';
+import CoffeeBar from '../components/CoffeeBar.astro';
 import About from '../content/home/about.mdx';
 import site from '../data/site.json';
 import { formatDate, isoDate } from '../lib/dates';
@@ -75,6 +76,8 @@ const entries = `${posts.length} ${posts.length === 1 ? site.writing.entry : sit
       </section>
     </div>
   </div>
+
+  <CoffeeBar />
 </main>
 </Base>
 
