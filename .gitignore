@@ -11,3 +11,6 @@ dist/
 scripts/*
 design/
 screenshots/
+!CLAUDE.md
+!REVIEW.md
+!scripts/check.sh
